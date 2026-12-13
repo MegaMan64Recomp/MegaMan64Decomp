@@ -1,33 +1,57 @@
 #include "common.h"
+#include "nusys.h"
+
+// data
+s8 SystemCheckId = 0;
+
+// nusys
+OSThread IdleThread;
+OSThread MainThread;
+
+u64 IdleStack[NU_IDLE_STACK_SIZE / sizeof(u64)] __attribute__((aligned(16)));   /* Idle thread stack */
+u64 nuMainStack[NU_MAIN_STACK_SIZE / sizeof(u64)] __attribute__((aligned(16))); /* boot/main thread stack */
+
+void (*nuIdleFunc)(void);
+static void idle(void* arg);
 
 // externs
-extern u8 shouldRumble;
-extern u32 D_800A6DB0;
+extern void mainproc(void* arg);
 
-INCLUDE_ASM("asm/nonmatchings/codeseg1/bootproc", bootproc);
-// void bootproc() {
-//     int rmbStatus;
+void bootproc(void* arg) {
+    __osInitialize_common();
+    osCreateThread(&IdleThread, NU_IDLE_THREAD_ID, idle, 0, (IdleStack + NU_IDLE_STACK_SIZE / 8), 10);
+    osStartThread(&IdleThread);
+}
 
-//     shouldRumble = FALSE;
-//     D_800A6DB0 = 0;
-//     osUnmapTLBAll();
-//     Main_ClearMemory();
-//     init_dma_mgr();
-//     overlay_loader(0xae8d0, 0xb6040, 0xffffffff8021d9d0, 0xffffffff8021d9d0, 0x8021de70, 0x8021de70, &DAT_80225140,
-//                    &DAT_80225140, 0x80225150);
-//     FUN_80026100(0xffffffff80028c90, 0, 0, 4);
-//     init_controller();
-//     init_audio();
-//     load_text_glyphs();
-//     nuPreNMIFuncSet((NUScPreNMIFunc*)FUN_80026b9c);
-//     rmbStatus = rumble_status();
-//     if (rmbStatus == 0) {
-//         nuContRmbModeSet(0, NU_CONT_RMB_MODE_AUTORUN);
-//     }
-//     init_graphics(retrace_func);
+void idle(void* arg) {
+    u8 videoMode;
 
-//     do {
-//     } while (true);
-// }
+    nuIdleFunc = 0;
+    nuPiInit();
 
-INCLUDE_ASM("asm/nonmatchings/codeseg1/bootproc", func_8008A02C);
+    SystemCheckId = 0;
+    if (osTvType == OS_VI_NTSC_LPN1) {
+        SystemCheckId = 1;
+    }
+
+    switch (osTvType) {
+        case OS_TV_NTSC:
+        default:
+            nuScCreateScheduler(OS_VI_NTSC_LAN1, 2);
+            break;
+        case OS_TV_MPAL:
+            nuScCreateScheduler(OS_VI_MPAL_LAN1, 2);
+            break;
+    }
+
+    osViSetSpecialFeatures(OS_VI_DITHER_FILTER_ON | OS_VI_GAMMA_OFF | OS_VI_GAMMA_DITHER_OFF | OS_VI_DIVOT_ON);
+    osCreateThread(&MainThread, NU_MAIN_THREAD_ID, mainproc, (void*)NULL,
+                   (nuMainStack + NU_MAIN_STACK_SIZE / sizeof(u64)), NU_MAIN_THREAD_PRI);
+    osStartThread(&MainThread);
+    osSetThreadPri(&IdleThread, NU_IDLE_THREAD_PRI);
+    while (1) {
+        if (nuIdleFunc != NULL) {
+            (*nuIdleFunc)();
+        }
+    }
+}

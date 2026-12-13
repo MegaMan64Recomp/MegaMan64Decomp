@@ -281,8 +281,9 @@ __libm_qnan_f = 0x800D32D0; // (cosf, false)
 
 
 //BSS
-siAccessBuf = 0x801928a0; // size:0x4
+piAccessBuf = 0x801928A0; // size:0x4
 tmp_task = 0x801928B0; // size:0x40 (sptask, true)
+siAccessBuf = 0x801928F0; // size:0x4
 __osFlashVersion = 0x8019A6A0; // size:0x4 (flashinit, true)
 __osBaseCounter = 0x8019A7EC; // size:0x4 (timerintr, true)
 __osFlashMsg = 0x8019A7F8; // (flashreadid, false)

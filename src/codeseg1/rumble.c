@@ -24,7 +24,7 @@ void do_rumble(u32 contNum, u16 freq, u16 frame) {
         rmbContNum = contNum;
         rmbFreq = freq;
         rmbFrame = frame;
-        shouldRumble = 1;
+        shouldRumble = TRUE;
     }
 }
 

@@ -2,6 +2,7 @@
 #define ACTOR_H
 
 #include "ultra64.h"
+#include "dash_libgte.h"
 
 #define ACTOR_STATE_DISABLED 0
 #define ACTOR_STATE_CULLED 1
@@ -23,25 +24,25 @@ typedef struct ActorTypeId {
 } ActorTypeId;
 
 typedef struct Actor {
-    s8 state;
-    u8 id;
-    // ActorTypeId actorId;
-    u8 unk2;
-    u8 unk3_pad;
-    u8 unk4;
-    u8 unk5;
-    u8 unk6;
-    u8 unk7;
-    u8 unk8;
-    u8 unk9;
-    s8 bufferIndex;
-    s8 unkB;
-    s8 dialogIndex;
-    s8 unkD;
-    s8 unkE;
-    s8 unkF;
-    void* unk10_dataPtr;
-    SVECTOR svecPosition;
+    /*0x000*/ s8 state;
+    /*0x001*/ u8 id;
+    /*0x001*/ // ActorTypeId actorId;
+    /*0x002*/ u8 unk2;
+    /*0x003*/ u8 unk3_pad;
+    /*0x004*/ u8 unk4;
+    /*0x005*/ u8 unk5;
+    /*0x006*/ u8 unk6;
+    /*0x007*/ u8 unk7;
+    /*0x008*/ u8 unk8;
+    /*0x009*/ u8 unk9;
+    /*0x00A*/ s8 bufferIndex;
+    /*0x00B*/ s8 unkB;
+    /*0x00C*/ s8 dialogIndex;
+    /*0x00D*/ s8 unkD;
+    /*0x00E*/ s8 unkE;
+    /*0x00F*/ s8 unkF;
+    /*0x010*/ void* unk10_dataPtr;
+    /*0x014*/ SVECTOR svecPosition;
     VECTOR vecPosition;
     SVECTOR svecPositionPrev;
     VECTOR vecPositionPrev;
@@ -73,10 +74,10 @@ typedef struct Actor {
     void* unkA0;
     u8 animFrame;
     u8 animFrameLength;
-    u8 unkA6; // likely padding
-    u8 animComplete;
-    s32 animIndex;
-    s32 animIndexPrev;
+    /*0xA6*/ u8 unkA6; // likely padding
+    /*0xA7*/ u8 animComplete;
+    /*0xA8*/ s32 animIndex;
+    /*0xAC*/ s32 animIndexPrev;
     s32 unkB0;
     s32 unkB4;
     s32 unkB8;
@@ -280,153 +281,11 @@ typedef struct BossActor {
     s32 unk174;
     s32 unk178;
     s32 unk17C;
-    s32 unk180;
-    s32 unk184;
-    s32 unk188;
-    s32 unk18C;
-    s32 unk190;
-    s32 unk194;
-    s32 unk198;
-    s32 unk19C;
-    s32 unk1A0;
-    s32 unk1A4;
-    s32 unk1A8;
-    s32 unk1AC;
-    s32 unk1B0;
-    s32 unk1B4;
-    s32 unk1B8;
-    s32 unk1BC;
-    s32 unk1C0;
-    s32 unk1C4;
-    s32 unk1C8;
-    s32 unk1CC;
-    s32 unk1D0;
-    s32 unk1D4;
-    s32 unk1D8;
-    s32 unk1DC;
-    s32 unk1E0;
-    s32 unk1E4;
-    s32 unk1E8;
-    s32 unk1EC;
-    s32 unk1F0;
-    s32 unk1F4;
-    s32 unk1F8;
-    s32 unk1FC;
-    s32 unk200;
-    s32 unk204;
-    s32 unk208;
-    s32 unk20C;
-    s32 unk210;
-    s32 unk214;
-    s32 unk218;
-    s32 unk21C;
-    s32 unk220;
-    s32 unk224;
-    s32 unk228;
-    s32 unk22C;
-    s32 unk230;
-    s32 unk234;
-    s32 unk238;
-    s32 unk23C;
-    s32 unk240;
-    s32 unk244;
-    s32 unk248;
-    s32 unk24C;
-    s32 unk250;
-    s32 unk254;
-    s32 unk258;
-    s32 unk25C;
-    s32 unk260;
-    s32 unk264;
-    s32 unk268;
-    s32 unk26C;
-    s32 unk270;
-    s32 unk274;
-    s32 unk278;
-    s32 unk27C;
-    s32 unk280;
-    s32 unk284;
-    s32 unk288;
-    s32 unk28C;
-    s32 unk290;
-    s32 unk294;
-    s32 unk298;
-    s32 unk29C;
-    s32 unk2A0;
-    s32 unk2A4;
-    s32 unk2A8;
-    s32 unk2AC;
-    s32 unk2B0;
-    s32 unk2B4;
-    s32 unk2B8;
-    s32 unk2BC;
-    s32 unk2C0;
-    s32 unk2C4;
-    s32 unk2C8;
-    s32 unk2CC;
-    s32 unk2D0;
-    s32 unk2D4;
-    s32 unk2D8;
-    s32 unk2DC;
-    s32 unk2E0;
-    s32 unk2E4;
-    s32 unk2E8;
-    s32 unk2EC;
-    s32 unk2F0;
-    s32 unk2F4;
-    s32 unk2F8;
-    s32 unk2FC;
-    s32 unk300;
-    s32 unk304;
-    s32 unk308;
-    s32 unk30C;
-    s32 unk310;
-    s32 unk314;
-    s32 unk318;
-    s32 unk31C;
-    s32 unk320;
-    s32 unk324;
-    s32 unk328;
-    s32 unk32C;
-    s32 unk330;
-    s32 unk334;
-    s32 unk338;
-    s32 unk33C;
-    s32 unk340;
-    s32 unk344;
-    s32 unk348;
-    s32 unk34C;
-    s32 unk350;
-    s32 unk354;
-    s32 unk358;
-    s32 unk35C;
-    s32 unk360;
-    s32 unk364;
-    s32 unk368;
-    s32 unk36C;
-    s32 unk370;
-    s32 unk374;
-    s32 unk378;
-    s32 unk37C;
-    s32 unk380;
-    s32 unk384;
-    s32 unk388;
-    s32 unk38C;
-    s32 unk390;
-    s32 unk394;
-    s32 unk398;
-    s32 unk39C;
-    s32 unk3A0;
-    s32 unk3A4;
-    s32 unk3A8;
-    s32 unk3AC;
-    s32 unk3B0;
-    s32 unk3B4;
-    s32 unk3B8;
-    s32 unk3BC;
-    s32 unk3C0;
-    s32 unk3C4;
-    s32 unk3C8[121];
+    /*0x180*/ SVECTOR segmentVecArray[24];
+    /*0x240*/ MATRIX segmentMatrixArray[16];
+    /*0x440*/ SVECTOR unk440;
+    /*0x448*/ s32 unks448[89];
+    // s32 unks540[27];
 } BossActor; // size=0x5AC
 
 typedef struct PlayerActor {
@@ -592,12 +451,37 @@ typedef struct {
     u8 unks2[64];
 } EffectActor; // size = 0x58;
 
+typedef struct StaticActorSubstruct {
+    /* 0x14 */ u8* actorModelPtr;
+    /* 0x18 */ MATRIX matrix;
+    /* 0x24 */ SVECTOR position;
+    /* 0x2C */ u32 unk2C;
+    /* 0x30 */ s8 unk30;
+    /* 0x31 */ s8 unk31;
+    /* 0x32 */ s8 unk32;
+    /* 0x33 */ s8 unk33;
+    /* 0x34 */ s8 unk34;
+    /* 0x35 */ s8 unk35;
+    /* 0x36 */ u16 unk36;
+    /* 0x38 */ SVECTOR rotation;
+    /* 0x40 */ s32 rgba; // TODO struct type
+    /* 0x44 */ s8 unk44;
+    /* 0x45 */ s8 unk45;
+    /* 0x46 */ s8 unk46;
+    /* 0x47 */ s8 unk47;
+    // /* 0x48 */ s8 unk48;
+    // /* 0x49 */ s8 unk49;
+    // /* 0x4A */ s8 unks4A;
+    // /* 0x54 */ void* unk54;
+    // /* 0x58 */ s8 unk58; // initialized?
+} StaticActorSubstruct;
+
 typedef struct StaticActor {
     /* 0x00 */ s8 funcIndex;
     /* 0x01 */ s8 id;
     /* 0x02 */ s8 actorType;
     /* 0x03 */ s8 unk3;
-    /* 0x04 */ u16 matrix; // incorrect assignment? memcpy implies MATRIX type
+    /* 0x04 */ u16 unk4;
     /* 0x06 */ u8 actorState;
     /* 0x07 */ s8 unk7;
     /* 0x08 */ s8 unk8;
@@ -609,29 +493,9 @@ typedef struct StaticActor {
     /* 0x0E */ s8 unkE;
     /* 0x0F */ s8 unkF;
     /* 0x10 */ s32 unk10;
-    /* 0x14 */ void* actorModelPtr;
-    /* 0x18 */ s8 unks18[12];
-    /* 0x24 */ SVECTOR rotation;
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ s8 unk30;
-    /* 0x31 */ s8 unk31;
-    /* 0x32 */ s8 unk32;
-    /* 0x33 */ s8 unk33;
-    /* 0x34 */ s8 unk34;
-    /* 0x35 */ s8 unk35;
-    /* 0x36 */ s16 unk36;
-    /* 0x38 */ SVECTOR position;
-    /* 0x40 */ s32 rgba; // TODO struct type
-    /* 0x44 */ s8 unk44;
-    /* 0x45 */ s8 unk45;
-    /* 0x46 */ s8 unk46;
-    /* 0x47 */ s8 unk47;
-    /* 0x48 */ s8 unk48;
-    /* 0x49 */ s8 unk49;
-    /* 0x4A */ s8 unks4A[10];
-    /* 0x54 */ void* unk54;
-    /* 0x58 */ s8 unk58; // initialized?
-} StaticActor;           // size = 0x5C;
+    /* 0x14 */struct StaticActorSubstruct substruct;
+
+} StaticActor; // size = 0x5C;
 
 typedef struct UnkActor {
     s8 funcIndex;

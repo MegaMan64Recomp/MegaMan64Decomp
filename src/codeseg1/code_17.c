@@ -2,7 +2,7 @@
 
 // INCLUDE_ASM("asm/nonmatchings/codeseg1/code_17", func_800328E0);
 
-s32 func_800328E0(s32 retraceNum) {
+s32 retrace_wait(s32 retraceNum) {
     
     if(retraceNum < 0){
         return 0;

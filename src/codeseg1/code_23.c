@@ -1,5 +1,5 @@
 #include "common.h"
-#include "actor.h"
+#include "dash_actor.h"
 
 extern void func_80029114(s16);
 
@@ -127,8 +127,8 @@ typedef struct { /* 0x48 */
 } BufferObj;
 
 void* gfx_task_pool_alloc(s32);
-void func_800283A8(s8, s8, void*, void*);
-Mtx* func_8002C5A4(MATRIX*, Mtx*);
+void gfx_pool_enqueue_callback(s8, s8, void*, void*);
+Mtx* convert_matrix(MATRIX*, Mtx*);
 void func_8002C678(MATRIX*);
 MATRIX* MulMatrix(MATRIX*, MATRIX*, MATRIX*);
 VECTOR* ApplyMatrix(MATRIX*, SVECTOR*, VECTOR*);
@@ -159,7 +159,7 @@ extern s8 D_801BC438;
 extern s8 D_801BC439;
 extern u8 D_801BC5B0;
 extern u8 D_801BC65A;
-extern MATRIX D_801D4760;
+extern MATRIX gViewMatrix;
 
 extern u16 D_801D87F0;
 extern s8 D_801D8D14;
@@ -242,7 +242,7 @@ void func_8003912C(void) {
 
         func_8007F2D4();
 
-        cameraViewMatrix = &D_801D4760;
+        cameraViewMatrix = &gViewMatrix;
         tileTypePtr = D_801ACA40;
         D_8017AA10 = 1;
         tileDataPtr = D_80210B5C;
@@ -266,15 +266,15 @@ void func_8003912C(void) {
         RotMatrixY(0x400, &D_801FF2C0[1]);
         RotMatrixY(0x800, &D_801FF2C0[2]);
         RotMatrixY(0xC00, &D_801FF2C0[3]);
-        MulMatrix(&D_801D4760, &D_801FF2C0[0], &D_801FEE38[0]);
-        MulMatrix(&D_801D4760, &D_801FF2C0[1], &D_801FEE38[1]);
-        MulMatrix(&D_801D4760, &D_801FF2C0[2], &D_801FEE38[2]);
-        MulMatrix(&D_801D4760, &D_801FF2C0[3], &D_801FEE38[3]);
+        MulMatrix(&gViewMatrix, &D_801FF2C0[0], &D_801FEE38[0]);
+        MulMatrix(&gViewMatrix, &D_801FF2C0[1], &D_801FEE38[1]);
+        MulMatrix(&gViewMatrix, &D_801FF2C0[2], &D_801FEE38[2]);
+        MulMatrix(&gViewMatrix, &D_801FF2C0[3], &D_801FEE38[3]);
 
         D_8017AA14 = (playerActor.svecPosition.vx + 0x8000) / 512 - D_80206B40;
         D_8017AA18 = (playerActor.svecPosition.vz + 0x8000) / 512 - D_801BC65A;
 
-        ApplyMatrix(&D_801D4760, &playerActor.svecPosition, &vec);
+        ApplyMatrix(&gViewMatrix, &playerActor.svecPosition, &vec);
 
         vec.vx += cameraViewMatrix->t[0];
         vec.vy += cameraViewMatrix->t[1];
@@ -436,13 +436,13 @@ void func_8003912C(void) {
                                             if (buffObj != NULL) {
                                                 bzero(buffObj, sizeof(BufferObj));
                                                 *(s32*)&buffObj->unk40 = unkFlag;
-                                                func_8002C5A4(tile, &buffObj->m);
+                                                convert_matrix(tile, &buffObj->m);
                                                 if (tile->t[2] > 5500) {
                                                     // Low LOD
-                                                    func_800283A8(0, 4, &func_80088DD0, buffObj);
+                                                    gfx_pool_enqueue_callback(0, 4, &func_80088DD0, buffObj);
                                                 } else {
                                                     // Normal LOD
-                                                    func_800283A8(0, 4, &func_800887B4, buffObj);
+                                                    gfx_pool_enqueue_callback(0, 4, &func_800887B4, buffObj);
                                                 }
                                             }
                                             break;
@@ -463,8 +463,8 @@ void func_8003912C(void) {
                                                 }
                                                 buffObj2->unk46 =
                                                     (buffObj2->unk46 & 0xfe00) | (tileStructIndex & 0x1ff);
-                                                func_8002C5A4(tile, &buffObj2->m);
-                                                func_800283A8(0, 4, &func_8007F27C, buffObj2);
+                                                convert_matrix(tile, &buffObj2->m);
+                                                gfx_pool_enqueue_callback(0, 4, &func_8007F27C, buffObj2);
                                             }
                                             break;
 
@@ -504,7 +504,7 @@ void func_8003912C(void) {
                                                 buffObj2->unk46 &= 0x8e00;
                                                 buffObj2->unk46 |= temp_val;
                                                 buffObj2->unk46 |= (tileStructIndex & 0x1ff);
-                                                func_8002C5A4(tile, &buffObj2->m);
+                                                convert_matrix(tile, &buffObj2->m);
 
                                                 if (D_801BC5B0 == 0) {
 
@@ -525,17 +525,17 @@ void func_8003912C(void) {
 
                                                 if (unkVar5 != 0) {
                                                     buffObj2->unk46 = (buffObj2->unk46 & 0xf1ff) | 0x600;
-                                                    func_800283A8(0, 4, &func_8007F27C, buffObj2);
+                                                    gfx_pool_enqueue_callback(0, 4, &func_8007F27C, buffObj2);
                                                     buffObj = gfx_task_pool_alloc(sizeof(BufferObj));
                                                     if (buffObj != NULL) {
                                                         memcpy(buffObj, buffObj2, sizeof(BufferObj));
                                                         buffObj->unk46 = (buffObj->unk46 & 0xf1ff) | 0x800;
-                                                        func_800283A8(0, 8, &func_8007F27C, buffObj);
+                                                        gfx_pool_enqueue_callback(0, 8, &func_8007F27C, buffObj);
                                                     }
 
                                                 } else {
                                                     buffObj2->unk46 = buffObj2->unk46 & 0xf1ff;
-                                                    func_800283A8(0, 4, &func_8007F27C, buffObj2);
+                                                    gfx_pool_enqueue_callback(0, 4, &func_8007F27C, buffObj2);
                                                 }
 
                                                 if (sVar10 != 0) {
@@ -543,7 +543,7 @@ void func_8003912C(void) {
                                                     if (buffObj != NULL) {
                                                         memcpy(buffObj, buffObj2, sizeof(BufferObj));
                                                         buffObj->unk46 = (buffObj->unk46 & 0xf1ff) | (sVar10 << 9);
-                                                        func_800283A8(0, 5, &func_8007F27C, buffObj);
+                                                        gfx_pool_enqueue_callback(0, 5, &func_8007F27C, buffObj);
                                                     }
                                                 }
                                             }

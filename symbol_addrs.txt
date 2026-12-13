@@ -6,30 +6,63 @@ D_8000000A = 0x8000000A; // ignore:true
 D_8000000C = 0x8000000C; // ignore:true
 D_8000000E = 0x8000000E; // ignore:true
 
-
-
-
-
-
 osTvType = 0x80000300; 
 osRomBase = 0x80000308; 
 osResetType = 0x8000030C; 
 osAppNMIBuffer = 0x8000031C; 
 
 Main_ClearMemory = 0x80025DD0;
-Main_ThreadEntry = 0x80026930;
-PadMgr_ThreadEntry = 0x80026BD0;
+mainproc = 0x80026930;
 
-Overlay_Loader = 0x80027388; 
+
+
 
 guPerspectiveF = 0x8002C070;
 guPerspective = 0x8002C238;
 
-bootproc = 0x80089FD0;
+
 stop_graph_thread = 0x80087570;
 
-//code_3
+//code_1
+nuGfxInit_no_thread = 0x80025C60;
+nuGfxInit = 0x80025D14;
+gfx_retrace_callback = 0x80026A30;
+
+//code_4
 gfx_task_pool_alloc = 0x800281C8;
+gfx_pool_enqueue_callback = 0x800283A8;
+gfx_context_set_proj_mtx = 0x80028600;
+set_background_rgb = 0x80028850;
+set_fog = 0x80028888;
+set_indent_mtx = 0x800288D8;
+set_hires_enabled = 0x80028978;
+set_hires_disabled = 0x800289A8;
+get_fadeout_timer = 0x800289D4;
+
+//dma
+dma_mgr_init = 0x80026BD0;
+
+LZSS_decompress = 0x80026C80;
+dma_mgr_thread_entry = 0x800270F8;
+decompress_to_dest = 0x80027334;
+overlay_load = 0x80027388; 
+
+//code_9
+debug_text = 0x80029C7C;
+
+
+//code_10
+init_audio = 0x8002A710;
+nuAuPreNMIProc = 0x8002BFFC;
+
+//code_12
+matrix_to_mtx = 0x8002C420;
+convert_matrix = 0x8002C5A4;
+
+//code_18
+cont_n64_to_psx = 0x80032D70;
+cont_analog_to_dpad = 0x80032C58;
+
 
 //Libgte
 MulMatrix = 0x800306F0;
@@ -64,9 +97,24 @@ process_rumble = 0x80089F1C; // (rumble)
 stop_rumble2 = 0x80089F70; // (rumble)
 stop_rumble = 0x80089FA0; // (rumble)
 
+//bootproc
+bootproc = 0x80089FD0;
+idle = 0x8008A02C;
+
+//nuaustlmgr
+nuAuStlMgrInit = 0x8008A110;
+nuAuStlSchedInstall = 0x8008A1D4;
+nuAuStlSchedWaitFrame = 0x8008A238;
+nuAuStlSchedDoTask = 0x8008A2C8;
+nuAuPreNMIFuncSet = 0x8008A390;
+
+
 
 
 //Data symbols
+sContConversionTable = 0x800A8D78; //size:0x20
+D_800D1C60 = 0x800D1C60; // size:0x20 align:0x4 type:asciz
+D_800D1C84 = 0x800D1C84; // size:0x10 align:0x4 type:asciz
 rdpstateinit_dl = 0xA6CC0; // size:0xE8
 FrameBuf = 0x800A6CB8; // size:0x8
 DrawnFramesUnused = 0x800A6C90;
@@ -76,12 +124,89 @@ ScissorX = 0x800A6C9A; // size:0x2
 ScissorY = 0X800A6C9C; // size:0x2
 HiResEnabledBool = 0x800A6CA0;
 D_800A6CA4 = 0x800A6CA4;
-// taskNum = 0x800A6CA8;
+gTaskNum = 0x800A6CA8;
 nugfx_ucode = 0x800A6CB0;
+D_800A6DB8 = 0x800A6DB8; //size:0x8 force alignment
 ratan_tbl = 0x800A8860; // size:0x510
+
+D_800A6DE0 = 0x800A6DE0; //
+D_800A6E70 = 0x800A6E70; //Weird data access
+
+//code 10
+D_717B70 = 0x717B70; // segment:binary name_end:D_717B70_ROM_END allow_addend:true
+D_718B30 = 0x718B30; // segment:binary name_end:D_718B30_ROM_END allow_addend:true
+D_879480 = 0x879480; // segment:binary name_end:D_879480_ROM_END allow_addend:true
+//D_880D20 = 0x880D20;
 
 //rumble
 shouldRumble = 0x800CEB30;
+
+//bootproc
+SystemCheckId = 0x800CEB40;
+
+//nuaustlmgr
+nuAuTaskStop = 0x800CEB50;
+nuAuPreNMI = 0x800CEB51;
+nuAuPreNMIFunc  = 0x800CEB54;
+nuAuStlSchedFunc  = 0x800CEB58;
+
+
+// BSS symbols
+
+//code_4
+sTaskPoolPtr = 0x800D6FA0; //size:0x8
+sTaskPoolHead = 0x800D6FA8;
+sTaskPoolEnd = 0x800D6FAC;
+sDispayLists = 0x800D6FB0; // size:0x8
+sDisplayListEnd = 0x800D6FB8;
+sDisplayListSize = 0x800D6FBC;
+sDisplayList1 = 0x800D6FC0; // size:0x1E000
+sDisplayList2 = 0x800F4FC0; // size:0x1E000
+sGfxPool1 = 0x80112FC0; // size:0x11000
+sGfxPool2 = 0x80123FC0; // size:0x11000
+sRetraceFunc = 0x80134FC0;
+
+//dma
+sDmaThread = 0x800D35B0;
+sDmaMsgQueue = 0x800D38E0;
+sDmaMsgBuf = 0x800D38F8;
+sDmaBuffer = 0x800D3F70;
+
+//audio
+sAudioFxBank = 0x801471C0;
+sAudioPtrBank = 0x80149BF0;
+sEffectHandles = 0x80162270; // size:0x60
+sMusicHandle = 0x801622D0;
+sMusicTrackNum = 0x801622DA;
+
+
+//rumble
+rmbContNum = 0x80182BE0;
+rmbFreq = 0x80182BE2;
+rmbFrame = 0x80182BE4;
+rmbPakStatus = 0x80182BE8;
+
+//bootproc
+IdleThread = 0x80182BF0;
+MainThread = 0x80182DA0;
+nuMainStack = 0x801DBE60;
+IdleStack = 0x80182f50;
+
+
+//code_76
+
+
+
+//Libgte
+gRotMatrix = 0x801ADD40; //size:0x12
+gTransMatrix = 0x802046A0; //size:0x10
+D_801BC0A8 = 0x801BC0A8; //size:0x10
+
+//Uncategorized
+gViewMatrix = 0x801D4760; // type:MATRIX size:0x20
+gModelViewMatrix = 0x80210990; // size:0x20
+gContData = 0x801BC380; // size:0x20
+gContPattern = 0x8021d956;
 
 rspbootTextStart = 0x800A3A40; // name_end:rspbootTextEnd
 n_aspMainTextStart = 0x800A3B10; // size:0xC60 name_end:n_aspMainTextEnd dont_allow_addend:True
@@ -90,23 +215,7 @@ gspL3DEX2_fifoTextStart = 0x800A5B00;// size:0x1190 name_end:gspL3DEX2_fifoTextE
 n_aspMainDataStart = 0x800D11A0; // size:0xAC0 name_end:n_aspMainDataEnd dont_allow_addend:True
 gspF3DEX2_fifoDataStart = 0x800D1450;
 
-
-// BSS symbols
-
-//rumble
-rmbContNum = 0x80182BE0;
-rmbFreq = 0x80182BE2;
-rmbFrame = 0x80182BE4;
-rmbPakStatus = 0x80182BE8;
-
-//Libgte
-gRotMatrix = 0x801ADD40; //size:0x12
-gTransMatrix = 0x802046A0; //size:0x10
-D_801BC0A8 = 0x801BC0A8; //size:0x10
-
-//Uncategorized
-// gCameraView = 0x801D4760; // type:MATRIX size:0x20
-
+//BSS COMMON
 shadowArray = 0x801FEEC0; // size:0x10
 effectActorArray = 0x801ADD70;
 bossActorArray = 0x801BA0C0;
@@ -116,3 +225,23 @@ playerProjectileActorArray = 0x802059A0;
 staticActorArray = 0x80206B70;
 unkActorArray = 0x8020CFB0;
 enemyProjectileActorArray = 0x8020DF00;
+gGfxContext = 0x802047F0; // size:0x188
+gDisplayListNum = 0x8020559C;
+gDisplayListHead = 0x801A90F0;
+nuGfxZBuffer = 0x801ADC84;
+nuGfxCfb_ptr = 0x80210980;
+gIdentMtx = 0x801D8828; //size:0x40
+nuIdleFunc = 0x80204984;
+sAudioTasks = 0x802102A0;
+sAudioTasksTail = 0x801ADC8C;
+sVolumeSettings = 0x801BC078; // size:0x14
+//D_80204984 = 0x80204984;
+
+
+nuAuMesgQ = 0x80204008;
+nuAuMesgBuf = 0x80184f50;
+nuAuRtnMesgBuf = 0x80184f60;
+nuAuRtnMesgQ = 0x801A5418;
+nuAuTask = 0x801ADCE0; //size:0x48
+nuAuClient = 0x801FEBE0;
+

@@ -1,8 +1,5 @@
 #include "common.h"
-
-// Defines
-#define maxAngle 4096
-#define ninetyDegree 1024
+#include "dash_libgte.h"
 
 // externs/BSS
 extern MATRIX gRotMatrix;
@@ -58,11 +55,6 @@ static s16 ratan_tbl[648] = {
     0x1F7, 0x1F8, 0x1F8, 0x1F9, 0x1F9, 0x1FA, 0x1FA, 0x1FB, 0x1FB, 0x1FC, 0x1FC, 0x1FD, 0x1FD, 0x1FE, 0x1FE, 0x1FF,
     0x1FF, 0x1FF, 0x1FF, 0x1FF, 0x1FF, 0x1FF, 0x1FF, 0x1FF
 };
-
-// Forward declarations
-s32 sqrt(s32);
-s32 rsin(s32);
-s32 rcos(s32);
 
 MATRIX* MulMatrix(MATRIX* m1, MATRIX* m2, MATRIX* m3) {
     s32 row, col;
@@ -490,7 +482,7 @@ void func_80031F00(s32 arg0) {
     return;
 }
 
-s32 func_80031F0C(SVECTOR* v1, SVECTOR* v2) {
+s32 func_80031F0C(SVECTOR* v1, SVECTOR* v2, void* unusedArg2, void* unusedArg3) {
     ApplyMatrix(&gRotMatrix, v1, &D_801BC0A8);
     D_801BC0A8.vx += gTransMatrix.vx;
     D_801BC0A8.vy += gTransMatrix.vy;
@@ -502,7 +494,7 @@ s32 func_80031F0C(SVECTOR* v1, SVECTOR* v2) {
     return D_801BC0A8.vz / 4;
 }
 
-void func_80032068(SVECTOR* vs, VECTOR* v) {
+void func_80032068(SVECTOR* vs, VECTOR* v, void* unusedArg) {
     ApplyMatrix(&gRotMatrix, vs, v);
     v->vx += gTransMatrix.vx;
     v->vy += gTransMatrix.vy;

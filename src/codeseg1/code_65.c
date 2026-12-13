@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dash_libgte.h"
 
 INCLUDE_ASM("asm/nonmatchings/codeseg1/code_65", func_80081380);
 
@@ -8,10 +9,9 @@ INCLUDE_ASM("asm/nonmatchings/codeseg1/code_65", func_80081688);
 
 INCLUDE_ASM("asm/nonmatchings/codeseg1/code_65", func_80081778);
 
-
 void func_80028220(s8, s8, void*, void*, s32);       /* extern */
-void func_800283A8(s8, s8, void*, void*);            /* extern */
-void func_8002C5A4(MATRIX*, Mtx*);                 /* extern */
+void gfx_pool_enqueue_callback(s8, s8, void*, void*);            /* extern */
+void convert_matrix(MATRIX*, Mtx*);                 /* extern */
 extern void func_800805F8;
 typedef struct {
     /* 0x00 */ s16 unk0;
@@ -48,7 +48,7 @@ void func_800817BC(s8 arg0, s8 arg1, s16 arg2, MATRIX* arg3, UnkStruct2* arg4, u
     buff = gfx_task_pool_alloc(sizeof(ActorBuffer));
     if (buff != NULL) {
         buff->unk0 = arg2;
-        func_8002C5A4(arg3, &buff->mtx);
+        convert_matrix(arg3, &buff->mtx);
         buff->unkC = arg4->unkF;
         buff->unkD = 1;
         buff->unk2 = 0xFF;
@@ -66,7 +66,7 @@ void func_800817BC(s8 arg0, s8 arg1, s16 arg2, MATRIX* arg3, UnkStruct2* arg4, u
         if (buff->unkF != 0) {
             func_80028220(arg0, arg1, &func_800805F8, buff, (u16)arg3->t[2]);
         } else {
-            func_800283A8(arg0, arg1, &func_800805F8, buff);
+            gfx_pool_enqueue_callback(arg0, arg1, &func_800805F8, buff);
         }
     }
     return;

@@ -1,7 +1,7 @@
 #include "common.h"
 
-f32 __cosf(f32);
-f32 __sinf(f32);
+extern f32 __cosf(f32);
+extern f32 __sinf(f32);
 extern f32 D_80210B18;
 extern f32 D_8021D928;
 

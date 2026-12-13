@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dash_libgte.h"
 
 extern MATRIX* TransposeMatrix(MATRIX*, MATRIX*);
 
@@ -10,7 +11,7 @@ MATRIX D_800A8760 = {{{0xFE00, 0, 0}, {0, 0xFE00, 0}, {0, 0, 0xFE00}}, {0, 0, 0}
 //MATRIX_to_mtx
 //Converts the PSX style MATRIX into the n64 format Mtx
 // INCLUDE_ASM("asm/nonmatchings/codeseg1/code_12", func_8002C420);
-Mtx* func_8002C420(MATRIX* matrix, Mtx* mtx) {
+Mtx* matrix_to_mtx(MATRIX* matrix, Mtx* mtx) {
     //Integer
     mtx->m[0][0] = (matrix->m[0][0] << 0x4 & 0xFFFF0000) + (matrix->m[0][1] >> 0xC & 0xFFFF);
     mtx->m[0][1] = matrix->m[0][2] << 0x4 & 0xFFFF0000;
@@ -36,7 +37,7 @@ Mtx* func_8002C420(MATRIX* matrix, Mtx* mtx) {
 
 // INCLUDE_ASM("asm/nonmatchings/codeseg1/code_12", func_8002C5A4);
 //convert_matrix
-Mtx* func_8002C5A4(MATRIX* matrix, Mtx* mtx){
+Mtx* convert_matrix(MATRIX* matrix, Mtx* mtx){
     MATRIX m;
     MATRIX* mPtr;
 
@@ -47,19 +48,15 @@ Mtx* func_8002C5A4(MATRIX* matrix, Mtx* mtx){
     m.t[0] <<= 16;
     m.t[1] <<= 16;
     m.t[2] <<= 16;
-    func_8002C420(mPtr, mtx);
+    matrix_to_mtx(mPtr, mtx);
     return mtx;
 
-}
-
-static inline Mtx* func_8002C62C_inline(MATRIX* m1, Mtx* m2){
-    return func_8002C420(m1, m2);
 }
 
 // INCLUDE_ASM("asm/nonmatchings/codeseg1/code_12", func_8002C62C);
 //MATRIX_to_mtx_UNUSED
 Mtx* func_8002C62C(MATRIX* matrix, Mtx* mtx){
-    func_8002C420(matrix, mtx);
+    matrix_to_mtx(matrix, mtx);
     return mtx;
 }
 

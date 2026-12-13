@@ -62,6 +62,7 @@ options:
   # libultra_symbols: True
   # hardware_regs: True
   # gfx_ucode: # one of [f3d, f3db, f3dex, f3dexb, f3dex2]
+  subalign: 16
   
 segments:
   - name: header
@@ -71,6 +72,14 @@ segments:
   - name: boot
     type: bin
     start: 0x40
+
+  - name: entry
+    type: code
+    start: 0x1000
+    vram: 0x80025C00
+    subalign: 16
+    subsegments:
+      - [0x1000, hasm, entry]
     
   
   - name: main
@@ -78,40 +87,39 @@ segments:
     suggestion_rodata_section_start: False
     # symbol_name_format: $VRAM_$ROM
     type: code
-    start: 0x1000
-    vram: 0x80025C00
-    # exclusive_ram_id: main
-    subalign: 16
+    start: 0x1060
+    vram: 0x80025C60
+    subalign: 8
     bss_size: 0x14A500
     subsegments:
-      - [0x1000, hasm, entry]
-      - [0x01060, asm, codeseg1/code_1]
+      - [0x01060, c, codeseg1/code_1]
       - [0x01500, asm, codeseg1/code_2]
       - [0x01D30, c, codeseg1/code_3]
-      # - [0x02950, asm, codeseg1/code_4] # Merge for RODATA AD060
-      # - [0x03FF0, asm, codeseg1/code_5] # Merge for RODATA AD060
-      # - [0x04130, asm, codeseg1/code_6] # Merge for RODATA AD060
-      # - [0x04240, asm, codeseg1/code_7] # Merge for RODATA AD060
-      # - [0x04800, asm, codeseg1/code_8] # Merge for RODATA AD060
-      # - [0x048F0, asm, codeseg1/code_9] # Merge for RODATA AD060
-      # - [0x05B10, asm, codeseg1/code_10] # Merge for RODATA AD060 //Audio Functions
+      - [0x01FD0, c, codeseg1/dma]
+      - [0x02950, c, codeseg1/code_4]
+      - [0x03FF0, c, codeseg1/code_5]
+      - [0x04130, asm, codeseg1/code_6]
+      - [0x04240, asm, codeseg1/code_7]
+      - [0x04800, asm, codeseg1/code_8] # DebugGfx unused?
+      - [0x048F0, c, codeseg1/code_9] 
+      - [0x05300, asm, codeseg1/audio] # Audio Functions
       - [0x07470, .c, codeseg1/perspective]
-      - [0x07820, .c, codeseg1/code_12] #matrix related functions
-      - [0x07AF0, asm, codeseg1/code_13] #textures
+      - [0x07820, .c, codeseg1/code_12] # matrix related functions
+      - [0x07AF0, asm, codeseg1/code_13] # textures
       - [0x07ED0, asm, codeseg1/code_14]
       - [0x0A190, c, codeseg1/code_15]
-      - [0x0B130, c, codeseg1/code_16] #UI_Gfx
+      - [0x0B130, c, codeseg1/code_16] # UI_Gfx
       - [0x0BAF0, c, codeseg1/libgte]
-      - [0x0DCE0, c, codeseg1/code_17] #retrace_wait
-      - [0x0DD20, asm, codeseg1/code_18] #controls
-      - [0x0E3C0, asm, codeseg1/code_19] #camera
+      - [0x0DCE0, c, codeseg1/code_17] # retrace_wait
+      - [0x0DD20, c, codeseg1/code_18] # controls
+      - [0x0E3C0, asm, codeseg1/code_19] # camera
       - [0x108D0, asm, codeseg1/code_20]
       - [0x11F90, asm, codeseg1/code_21]
       - [0x12240, asm, codeseg1/code_22]
       - [0x12F70, c, codeseg1/code_23]
     #  - [0x13180, asm, codeseg1/code_24] # Merge for RODATA AD1F0
     #  - [0x13950, asm, codeseg1/code_25] # Merge for RODATA AD1F0
-      - [0x153E0, c, codeseg1/code_26]
+      - [0x153E0, asm, codeseg1/code_26]
       - [0x17100, c, codeseg1/code_27]
       - [0x17230, c, codeseg1/code_28] 
     #  - [0x19A40, asm, codeseg1/code_29] # Merge for RODATA AD210
@@ -128,7 +136,7 @@ segments:
     #  - [0x34720, asm, codeseg1/code_39]
       - [0x38060, asm, codeseg1/code_40]
     #  - [0x39F40, asm, codeseg1/code_41]
-      - [0x3A950, asm, codeseg1/cutscene] #Cutscene
+      - [0x3A950, asm, codeseg1/cutscene]
       - [0x3B5D0, asm, codeseg1/code_43]
       - [0x3C780, asm, codeseg1/code_44]
       - [0x44C60, asm, codeseg1/code_45]
@@ -162,10 +170,10 @@ segments:
       - [0x62FC0, asm, codeseg1/code_72]
       - [0x646B0, c, codeseg1/code_73]
       - [0x650D0, asm, codeseg1/code_74]
-      - [0x652A0, .c, codeseg1/rumble] #rumble
+      - [0x652A0, .c, codeseg1/rumble]
       - [0x653D0, c, codeseg1/bootproc]
-      - [0x65510, asm, codeseg1/code_76]
-      - [0x65790, asm, codeseg1/code_77]
+      - [0x65510, c, ../lib/nualstl3/src/nuaustlmgr]
+      - [0x65790, c, ../lib/nualstl3/src/nuauprenmifuncset]
 
       #LibMus
       - [0x657D0, c, ../lib/libmus/src/player]
@@ -280,7 +288,7 @@ segments:
       - [0x75390, hasm, ../lib/libultra/src/libc/bcopy]
       - [0x756B0, hasm, ../lib/libultra/src/libc/bzero]
       - [0x75750, c, ../lib/libultra/src/libc/string]
-      - [0x757E0, c, ./lib/libultra/src/libc/sprintf]
+      - [0x757E0, asm, ../lib/libultra/src/libc/sprintf]
       - [0x75870, c, ../lib/libultra/src/os/createmesgqueue]
       - [0x758A0, c, ../lib/libultra/src/os/jammesg]
       - [0x759E0, c, ../lib/libultra/src/os/recvmesg]
@@ -386,20 +394,25 @@ segments:
       - [0x80F00, textbin, l3dex2]
 
       # Data
-      - [0x82090, data, codeseg1/code_1]
-      - [0x821B0, data, f3dex2_data]
-      - [0x83B20, .data, codeseg1/code_12] #code_11 was wrong code segment
+      - [0x82090, .data, codeseg1/code_1]
+      - [0x821B0, .data, codeseg1/code_3]
+      - [0x821C0, .data, codeseg1/dma]
+      - [0x821D0, .data, codeseg1/code_4]
+      - [0x821E0, data, codeseg1/code_8]
+      - [0x82330, .data, codeseg1/code_9]
+      - [0x82340, data, codeseg1/audio]
+      - [0x83B20, .data, codeseg1/code_12] # code_11 was wrong code segment
       - [0x83B80, data, codeseg1/code_14]
       - [0x83C10, .data, codeseg1/code_15]
       - [0x83C50, .data, codeseg1/code_16] # Double Check match
       - [0x83C60, .data, codeseg1/libgte]
-      - [0x84170, data, codeseg1/code_17]
+      - [0x84170, .data, codeseg1/code_18] # controller
       - [0x841A0, data, codeseg1/code_19]
       - [0x87B50, data, codeseg1/code_20]
       - [0x87CF0, data, codeseg1/code_22]
       - [0x87D50, .data, codeseg1/code_23]
       - [0x87D60, data, codeseg1/code_25]
-      - [0x87D80, .data, codeseg1/code_26]
+      - [0x87D80, data, codeseg1/code_26]
       - [0x87DE0, .data, codeseg1/code_28]
       - [0x87E10, data, codeseg1/code_29]
       - [0x87EB0, data, codeseg1/code_31]
@@ -422,7 +435,8 @@ segments:
       - [0xA9E00, data, codeseg1/code_71]
       - [0xA9E30, data, codeseg1/code_72]
       - [0xA9F30, .data, codeseg1/rumble]
-      - [0xA9F40, data, codeseg1/code_76]
+      - [0xA9F40, .data, codeseg1/bootproc]
+      - [0xA9F50, .data, ../lib/nualstl3/src/nuaustlmgr]
       - [0xA9F70, .data, ../lib/libmus/src/player]
       - [0xAA270, .data, ../lib/libnaudio/src/n_drvrNew]
       - [0xAA400, .data, ../lib/libnaudio/src/n_env]
@@ -468,7 +482,7 @@ segments:
 
       # Rodata
       - [0xAD060, .rodata, codeseg1/code_3] 
-      # - [0xAD098, rodata, codeseg1/code_10]
+      - [0xAD098, rodata, codeseg1/audio]
       - [0xAD110, .rodata, codeseg1/perspective]
       - [0xAD150, rodata, codeseg1/code_19]
       - [0xAD190, rodata, codeseg1/code_22]
@@ -504,8 +518,18 @@ segments:
       # - [0xAE6D0, rodata, ../lib/libm]
       - [0xAE6E0, rodata, ../lib/libultra/src/libc/xprintf]
       - [0xAE860, rodata, ../lib/libultra/src/libc/xldtob]
+
+      # - [0xAE8C8, rodata, pad]
+
       - { start: 0xAE8D0, type: bss, vram: 0x800D34D0, name: undefinedBSS }
-      - { type: bss, vram: 0x800d6FA0, name: codeseg1/code_3}
+      # - { type: bss, vram: 0x800D6FA0, name: codeseg1/code_3}
+      - { type: bss, vram: 0x800D3570, name: codeseg1/code_2}
+      - { type: bss, vram: 0x800D35B0, name: codeseg1/dma }
+      - { type: bss, vram: 0x800D6FA0, name: codeseg1/code_4 }
+      - { type: bss, vram: 0x80134FD0, name: codeseg1/code_7 }
+      - { type: bss, vram: 0x80139040, name: codeseg1/code_9 }
+      - { type: bss, vram: 0x8013A050, name: codeseg1/audio }
+      - {  type: .bss, vram: 0x80184F50, name: ../lib/nualstl3/src/nuaustlmgr}
       - {  type: .bss, vram: 0x80184F70, name: ../lib/libmus/src/player}
       - {  type: .bss, vram: 0x80184FE0, name: ../lib/libmus/src/aud_dma}
       - {  type: .bss, vram: 0x80185020, name: ../lib/libmus/src/aud_sched}
@@ -518,13 +542,13 @@ segments:
       - {  type: .bss, vram: 0x8018D230, name: ../lib/nusys/src/mainlib/nugfxtaskmgr}
       - {  type: .bss, vram: 0x8018F410, name: ../lib/nusys/src/mainlib/nupiinit}
       - {  type: .bss, vram: 0x801916D0, name: ../lib/libultra/src/io/pimgr}
-      - {  type: .bss, vram: 0x801928A0, name: ../lib/libultra/src/io/piacs }
-      - {  type: .bss, vram: 0x801928B0, name: ../lib/libultra/src/io/sptask }
-      - {  type: .bss, vram: 0x80192900, name: ../lib/libultra/src/io/vimgr }
-      - {  type: .bss, vram: 0x80193B20, name: ../lib/libultra/src/io/motor }
+      - {  type: .bss, vram: 0x801928A0, name: ../lib/libultra/src/io/piacs}
+      - {  type: .bss, vram: 0x801928B0, name: ../lib/libultra/src/io/sptask}
+      - {  type: bss, vram: 0x801928F0, name: ../lib/libultra/src/io/siacs}
+      - {  type: .bss, vram: 0x80192900, name: ../lib/libultra/src/io/vimgr}
+      - {  type: .bss, vram: 0x80193B20, name: ../lib/libultra/src/io/motor}
       - {  type: bss, vram: 0x80193C20, name: commonBSS}
       
-  # Not Truely an overlay? Only allocated once
   - name: ovl1
     overlay: True
     dir: overlays
@@ -582,7 +606,7 @@ segments:
       - [0xCCEE0, asm, ovl2/code_30] # 800F1AE0
       - [0xCD420, bin]               # 800F2020
       
-  - name: ovl3
+  - name: ovl3 #Lake Jyun
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -660,7 +684,7 @@ segments:
       - [0x1031E0, asm, ovl4/code_24] # 80127DE0 
       - [0x103250, bin]               # 80127E50
       
-  - name: ovl5
+  - name: ovl5 #City Hall
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -716,7 +740,7 @@ segments:
       - [0x1248B0, asm, ovl5/code_44] # 801494B0
       - [0x124DF0, bin]               # 801499F0
       
-  - name: ovl6
+  - name: ovl6 # Flutter Crash Cutscene?
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -791,7 +815,7 @@ segments:
       - [0x146C90, asm, ovl8/code_3] # 8016B890
       - [0x146F00, bin]              # 8016BB00
       
-  - name: ovl_market
+  - name: ovl_market # Apple Market
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -869,7 +893,7 @@ segments:
       - [0x17AEB0, asm, ovl10/code_37] # 8019FAB0
       - [0x17B420, bin]                # 801A0020
       
-  - name: ovl11
+  - name: ovl11  #Demo Cutscene?
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -895,7 +919,7 @@ segments:
       - [0x185670, asm, ovl11/code_14] # 801AA270
       - [0x185BE0, bin]                # 801AA7E0
   
-  - name: ovl12
+  - name: ovl12 #Uptown
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -925,7 +949,7 @@ segments:
       - [0x196C80, asm, ovl12/code_18] # 801BB880
       - [0x197450, bin]                # 801BC050
       
-  - name: ovl13
+  - name: ovl13 #Clozer Woods
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -959,7 +983,7 @@ segments:
       - [0x1AC5E0, asm, ovl13/code_22] # 801D11E0
       - [0x1AC6A0, bin]                # 801D12A0
     
-  - name: ovl14
+  - name: ovl14 #South Cardon
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -982,7 +1006,7 @@ segments:
       - [0x1B99C0, bin]                # 801DE5C0
     
     
-  - name: ovl15
+  - name: ovl15 #Boat Shop
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -1011,7 +1035,7 @@ segments:
       - [0x1C52E0, asm, ovl15/code_17] # 801E9EE0
       - [0x1C6320, bin]                # 801eaf20
     
-  - name: ovl16
+  - name: ovl16 #Cardon Ruins
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -1044,7 +1068,7 @@ segments:
       - [0x1D6950, asm, ovl16/code_21] # 801FB550
       - [0x1D69C0, bin]                # 801FB5C0
     
-  - name: ovl17
+  - name: ovl17 #City Hall Interiors?
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -1058,7 +1082,7 @@ segments:
       - [0x1DBF90, asm, ovl17/code_2] # 80200B90
       - [0x1DCD30, bin] # 80201930
       
-  - name: ovl18
+  - name: ovl18 #Yass Plains/Plateau
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -1089,7 +1113,7 @@ segments:
       - [0x1EBD80, bin]                # 80210980
     
     
-  - name: ovl19
+  - name: ovl19 # Clozer Woods? After Lake Jyun Fight?
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -1112,7 +1136,7 @@ segments:
       - [0x1F60A0, asm, ovl19/code_11] # 8021ACA0
       - [0x1F6360, bin]                # 8021af60
     
-  - name: ovl20
+  - name: ovl20 # Main Gate Entrance
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -1133,7 +1157,7 @@ segments:
       - [0x1FD070, asm, ovl20/code_9] # 80221C70
       - [0x1FD6B0, bin]               # 802222B0
   
-  - name: ovl21
+  - name: ovl21 #Clozer Ruins
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -1172,7 +1196,7 @@ segments:
       - [0x212BA0, asm, ovl21/code_27] # 802377A0
       - [0x212C10, bin]                # 80237810
     
-  - name: ovl22
+  - name: ovl22 #Lake Ruins
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -1207,7 +1231,7 @@ segments:
       - [0x228A00, asm, ovl22/code_23] # 8024D600
       - [0x228A70, bin]                # 8024D670
       
-  - name: ovl23
+  - name: ovl23 #Bonne Boat Ending Cutscene
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -1225,7 +1249,7 @@ segments:
       - [0x22D830, asm, ovl23/code_6] # 80252430
       - [0x22DDA0, bin]               # 802529A0
       
-  - name: ovl24
+  - name: ovl24 #Clozer Ruins Flutter Cutscenes?
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -1243,7 +1267,7 @@ segments:
       - [0x231420, asm, ovl24/code_6] # 80256020
       - [0x231A50, bin]               # 80256650
   
-  - name: ovl25
+  - name: ovl25 # Gesellschaft Battle
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -1286,12 +1310,12 @@ segments:
       - [0x244220, asm, ovl25/code_32] # 80268E20
       - [0x244C90, asm, ovl25/code_33] # 80269890
       - [0x245200, asm, ovl25/code_34] # 80269E00
-      - [0x245830, asm, ovl25/code_35] # 8026A430
+      - [0x245830, c, ovl25/code_35] # 8026A430
       - [0x2482E0, asm, ovl25/code_36] # 8026CEE0
       - [0x249140, asm, ovl25/code_37] # 8026DD40
       - [0x24AAD0, bin]                # 8026F6D0
  
-  - name: ovl26
+  - name: ovl26 #Cutscene
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -1309,7 +1333,7 @@ segments:
       - [0x2510D0, asm, ovl26/code_6] # 80275CD0
       - [0x251270, bin]               # 80275E70
  
-  - name: ovl27
+  - name: ovl27 #Old City
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -1342,7 +1366,7 @@ segments:
       - [0x264240, asm, ovl27/code_21] # 80288E40
       - [0x265180, bin]                # 80289d80
     
-  - name: ovl28
+  - name: ovl28 # Main Gate Dungeon
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -1396,7 +1420,7 @@ segments:
       - [0x292560, asm, ovl28/code_42] # 802B7160
       - [0x2925D0, bin]                # 802B71D0
     
-  - name: ovl29
+  - name: ovl29 # Cardon Forest 2
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -1428,7 +1452,7 @@ segments:
       - [0x2A49A0, asm, ovl29/code_20] # 802C95A0
       - [0x2A4B00, bin]                # 802C9700
       
-  - name: ovl30
+  - name: ovl30 # Museum
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -1444,7 +1468,7 @@ segments:
       - [0x2AA4F0, asm, ovl30/code_4] # 802CF0F0
       - [0x2AA660, bin]               # 802CF260
       
-  - name: ovl31
+  - name: ovl31 #Sub-City
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -1472,7 +1496,7 @@ segments:
       - [0x2BCBB0, asm, ovl31/code_16] # 802E17B0
       - [0x2BD890, bin]                # 802E2490
       
-  - name: ovl32
+  - name: ovl32 #Ending_Cutscene
     overlay: True
     dir: overlays
     symbol_name_format: $VRAM_$SEG
@@ -1666,5 +1690,11 @@ segments:
     start: 0x2CAC60
     vram: 0x802ef860
     subsegments:
-      - [0x2CAC60, bin]               # 802EF860
+      # - [0x2CAC60, bin, assets] # 802EF860
+      # - [0x717B70, bin, fxbank] 
+      # - [0x718B30, bin, ptrbank1] # General sound FX
+      # - [0x7261D0, bin, wavebank1]
+      # - [0x867EB0, bin, midi]
+      # - [0x879480, bin, ptrbank2]
+      # - [0x880d20, bin, wavebank2] # 808A5920
   - [0x2000000]

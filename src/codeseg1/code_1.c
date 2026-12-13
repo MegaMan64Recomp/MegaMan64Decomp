@@ -1,6 +1,8 @@
 #include "common.h"
 #include "nusys.h"
 
+#undef nuGfxInit //Modified impl of nuGfxInit
+
 s32 DrawnFramesUnused = 0;
 s32 DrawnFrames = 0;
 s16 D_800A6C98 = 0;
@@ -8,40 +10,41 @@ s16 D_800A6C98 = 0;
 s16 ScissorX = 320;
 s16 ScissorY = 240;
 s32 HiResEnabledBool = 0;
-s32 D_800A6CA4 = 0xFFFFFFFF;
+s32 D_800A6CA4 = -1;
+s32 gTaskNum = 0;
+// s32 D_800A6CDC = 0; //For padding
 s32 additionalScanlines = 0;
+
 // s32 pad = 0;
 // s32 unk = 0;
 
 static NUUcode nugfx_ucode[] = {
-    {(u64*)gspF3DEX2_fifoTextStart, gspF3DEX2_fifoDataStart},	/*0*/
-    {(u64*)gspL3DEX2_fifoTextStart, 0},	/*1*/
+    { (u64*)gspF3DEX2_fifoTextStart, gspF3DEX2_fifoDataStart }, /*0*/
 };
 
-static u16*	FrameBuf[2] = {
-		(u16*)NU_GFX_FRAMEBUFFER0_ADDR,
-		(u16*)NU_GFX_FRAMEBUFFER1_ADDR,
+static u16* FrameBuf[2] = {
+    (u16*)NU_GFX_FRAMEBUFFER1_ADDR,
+    (u16*)NU_GFX_FRAMEBUFFER2_ADDR,
 };
 
 static Gfx rdpstateinit_dl[] = {
 
     /* set all of the attribute registers to zero */
-    gsDPSetEnvColor(0,0,0,0),
-    gsDPSetPrimColor(0,0,0,0,0,0),
-    gsDPSetBlendColor(0,0,0,0),
-    gsDPSetFogColor(0,0,0,0),
+    gsDPSetEnvColor(0, 0, 0, 0),
+    gsDPSetPrimColor(0, 0, 0, 0, 0, 0),
+    gsDPSetBlendColor(0, 0, 0, 0),
+    gsDPSetFogColor(0, 0, 0, 0),
     gsDPSetFillColor(0),
-    gsDPSetPrimDepth(0,0),
-    gsDPSetConvert(0,0,0,0,0,0),
-    gsDPSetKeyR(0,0,0),
-    gsDPSetKeyGB(0,0,0,0,0,0),
+    gsDPSetPrimDepth(0, 0),
+    gsDPSetConvert(0, 0, 0, 0, 0, 0),
+    gsDPSetKeyR(0, 0, 0),
+    gsDPSetKeyGB(0, 0, 0, 0, 0, 0),
 
     /* set combine mode */
     gsDPSetCombineMode(G_CC_SHADE, G_CC_SHADE),
 
     /* initialize the scissor box */
-    gsDPSetScissor(G_SC_NON_INTERLACE, 0, 0,
-		   NU_GFX_INIT_SCREEN_WD, NU_GFX_INIT_SCREEN_HT),
+    gsDPSetScissor(G_SC_NON_INTERLACE, 0, 0, NU_GFX_INIT_SCREEN_WD, NU_GFX_INIT_SCREEN_HT),
 
     /* initialize all the texture tile descriptors to zero */
     gsDPSetTile(G_IM_FMT_RGBA, G_IM_SIZ_16b, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
@@ -53,43 +56,36 @@ static Gfx rdpstateinit_dl[] = {
     gsDPSetTile(G_IM_FMT_RGBA, G_IM_SIZ_16b, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0),
     gsDPSetTile(G_IM_FMT_RGBA, G_IM_SIZ_16b, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0),
 
-    gsDPSetTileSize(0, 0, 0, (1 - 1) << G_TEXTURE_IMAGE_FRAC, (1 - 1) <<
-		G_TEXTURE_IMAGE_FRAC),
-    gsDPSetTileSize(1, 0, 0, (1 - 1) << G_TEXTURE_IMAGE_FRAC, (1 - 1) <<
-		G_TEXTURE_IMAGE_FRAC),
-    gsDPSetTileSize(2, 0, 0, (1 - 1) << G_TEXTURE_IMAGE_FRAC, (1 - 1) <<
-		G_TEXTURE_IMAGE_FRAC),
-    gsDPSetTileSize(3, 0, 0, (1 - 1) << G_TEXTURE_IMAGE_FRAC, (1 - 1) <<
-		G_TEXTURE_IMAGE_FRAC),
-    gsDPSetTileSize(4, 0, 0, (1 - 1) << G_TEXTURE_IMAGE_FRAC, (1 - 1) <<
-		G_TEXTURE_IMAGE_FRAC),
-    gsDPSetTileSize(5, 0, 0, (1 - 1) << G_TEXTURE_IMAGE_FRAC, (1 - 1) <<
-		G_TEXTURE_IMAGE_FRAC),
-    gsDPSetTileSize(6, 0, 0, (1 - 1) << G_TEXTURE_IMAGE_FRAC, (1 - 1) <<
-		G_TEXTURE_IMAGE_FRAC),
-    gsDPSetTileSize(7, 0, 0, (1 - 1) << G_TEXTURE_IMAGE_FRAC, (1 - 1) <<
-		G_TEXTURE_IMAGE_FRAC),
+    gsDPSetTileSize(0, 0, 0, (1 - 1) << G_TEXTURE_IMAGE_FRAC, (1 - 1) << G_TEXTURE_IMAGE_FRAC),
+    gsDPSetTileSize(1, 0, 0, (1 - 1) << G_TEXTURE_IMAGE_FRAC, (1 - 1) << G_TEXTURE_IMAGE_FRAC),
+    gsDPSetTileSize(2, 0, 0, (1 - 1) << G_TEXTURE_IMAGE_FRAC, (1 - 1) << G_TEXTURE_IMAGE_FRAC),
+    gsDPSetTileSize(3, 0, 0, (1 - 1) << G_TEXTURE_IMAGE_FRAC, (1 - 1) << G_TEXTURE_IMAGE_FRAC),
+    gsDPSetTileSize(4, 0, 0, (1 - 1) << G_TEXTURE_IMAGE_FRAC, (1 - 1) << G_TEXTURE_IMAGE_FRAC),
+    gsDPSetTileSize(5, 0, 0, (1 - 1) << G_TEXTURE_IMAGE_FRAC, (1 - 1) << G_TEXTURE_IMAGE_FRAC),
+    gsDPSetTileSize(6, 0, 0, (1 - 1) << G_TEXTURE_IMAGE_FRAC, (1 - 1) << G_TEXTURE_IMAGE_FRAC),
+    gsDPSetTileSize(7, 0, 0, (1 - 1) << G_TEXTURE_IMAGE_FRAC, (1 - 1) << G_TEXTURE_IMAGE_FRAC),
     gsDPPipeSync(),
     gsSPEndDisplayList(),
 };
+
+// s8 D_800A6DB0 = 0;
+// s32 D_800A6DC0 = 0;
 
 extern u8 nuRDPOutputBuf[];
 
 extern u8 D_801DEBE0[0x20000];
 extern Gfx* D_801A90F0_1844F0;
-
 extern void* D_800A6CB0;
 extern void* D_800A6CB8;
 // extern void* D_801DEBE0;
-extern Gfx D_A6CC0[]; // rdpstateinit_dl
 
-// INCLUDE_ASM("asm/nonmatchings/codeseg1/code_1", func_80025C60);
- void func_80025C60(void) {
-    Gfx		gfxList[0x100];
-    Gfx*	gfxList_ptr;
-    
+// INCLUDE_ASM("asm/nonmatchings/codeseg1/code_1", nuGfxInit_no_thread);
+void nuGfxInit_no_thread(void) {
+    Gfx gfxList[0x100];
+    Gfx* gfxList_ptr;
+
     nuGfxTaskAllEndWait();
-    nuGfxSetCfb(&FrameBuf, 2);
+    nuGfxSetCfb(FrameBuf, 2);
     nuGfxSetZBuffer((u16*)NU_GFX_ZBUFFER_ADDR);
 
     nuGfxSwapCfbFuncSet(nuGfxSwapCfb);
@@ -98,24 +94,22 @@ extern Gfx D_A6CC0[]; // rdpstateinit_dl
     nuGfxTaskMgrInit();
 
     gfxList_ptr = gfxList;
-    gSPDisplayList(gfxList_ptr++, rdpstateinit_dl);
+    gSPDisplayList(gfxList_ptr++, OS_K0_TO_PHYSICAL(rdpstateinit_dl));
     gDPFullSync(gfxList_ptr++);
     gSPEndDisplayList(gfxList_ptr++);
-    nuGfxTaskStart(gfxList,
-		   (gfxList_ptr - gfxList) * sizeof (Gfx),
-		   NU_GFX_UCODE_F3DEX , 0x40000);
+    nuGfxTaskStart(gfxList, (gfxList_ptr - gfxList) * sizeof(Gfx), NU_GFX_UCODE_F3DEX, NU_SC_TASK_LOADABLE);
 
     nuGfxTaskAllEndWait();
 }
 
-// INCLUDE_ASM("asm/nonmatchings/codeseg1/code_1", func_80025D14);
-void func_80025D14(void) {
-    Gfx		gfxList[0xff];
-    Gfx*	gfxList_ptr;
-    
+// INCLUDE_ASM("asm/nonmatchings/codeseg1/code_1", nuGfxInit);
+void nuGfxInit(void) {
+    Gfx gfxList[0xff];
+    Gfx* gfxList_ptr;
+
     nuGfxThreadStart();
     nuGfxTaskAllEndWait();
-    nuGfxSetCfb(&FrameBuf, 2);
+    nuGfxSetCfb(FrameBuf, 2);
     nuGfxSetZBuffer((u16*)NU_GFX_ZBUFFER_ADDR);
 
     nuGfxSwapCfbFuncSet(nuGfxSwapCfb);
@@ -124,12 +118,10 @@ void func_80025D14(void) {
     nuGfxTaskMgrInit();
 
     gfxList_ptr = gfxList;
-    gSPDisplayList(gfxList_ptr++, rdpstateinit_dl);
+    gSPDisplayList(gfxList_ptr++, OS_K0_TO_PHYSICAL(rdpstateinit_dl));
     gDPFullSync(gfxList_ptr++);
     gSPEndDisplayList(gfxList_ptr++);
-    nuGfxTaskStart(gfxList,
-		   (gfxList_ptr - gfxList) * sizeof (Gfx),
-		   NU_GFX_UCODE_F3DEX , 0x40000);
+    nuGfxTaskStart(gfxList, (gfxList_ptr - gfxList) * sizeof(Gfx), NU_GFX_UCODE_F3DEX, NU_SC_TASK_LOADABLE);
 
     nuGfxTaskAllEndWait();
 }
@@ -160,7 +152,7 @@ INCLUDE_ASM("asm/nonmatchings/codeseg1/code_1", Main_ClearMemory);
 //     u32 start;
 //     u32 size;
 //     u32 i;
-    
+
 //     D_800D34D0.unk0 = 0;
 //     start = 0x803B5000;
 //     size = 0x803B5000 - (u32)&D_802592E0;
@@ -180,10 +172,8 @@ void func_80025E1C(void* ptr) {
     func_80025E3C(ptr, NULL, &ptr2);
 }
 
-
-
-//BSS?
-// UnkStruct_D_800D34D0* D_800D34D0;
+// BSS?
+//  UnkStruct_D_800D34D0* D_800D34D0;
 
 extern s16 D_802592FC;
 
@@ -193,7 +183,6 @@ extern s32 D_802592E8;
 extern s32 D_802592F4;
 extern s32 D_802592F0;
 extern s32 D_802592EC;
-
 
 INCLUDE_ASM("asm/nonmatchings/codeseg1/code_1", func_80025E3C);
 // s32 func_80025E3C(s32 arg0, void* arg1, s8* arg2) {
@@ -223,7 +212,6 @@ INCLUDE_ASM("asm/nonmatchings/codeseg1/code_1", func_80025E3C);
 //         }
 //     }
 
-
 //     if (D_800D34D0.unk0 != NULL) {
 //         var_a3_2 = &D_800D34D0;
 //         if (*var_a3_2 != NULL) {
@@ -249,7 +237,6 @@ INCLUDE_ASM("asm/nonmatchings/codeseg1/code_1", func_80025E3C);
 //             }
 //             goto loop_13;
 //         }
-
 
 // block_17:
 //         temp_v1_2 = var_a3_2->unkC;
@@ -297,7 +284,7 @@ void func_800260A4(s16* arg0) {
 
 // INCLUDE_ASM("asm/nonmatchings/codeseg1/code_1", func_800260B0);
 void func_800260B0(s16* arg0) {
-    u32 mask; 
+    u32 mask;
     mask = osSetIntMask(1);
     arg0[-18] = 0;
     osSetIntMask(mask);

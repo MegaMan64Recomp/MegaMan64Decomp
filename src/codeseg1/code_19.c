@@ -15,7 +15,7 @@ extern s32 D_80162848; //Roll
 
 extern SVECTOR D_80195E90;
 
-extern MATRIX D_801D4760; //ViewCopy
+extern MATRIX gViewMatrix; //ViewCopy
 
 extern CameraVectors D_802043B0;
 
@@ -24,7 +24,7 @@ extern SVECTOR D_80204400;
 extern VECTOR D_80206B58;
 
 //ARRAY?
-extern MATRIX D_80210990; //view?
+extern MATRIX gModelViewMatrix; //view?
 extern MATRIX D_802109B0;
 
 extern u8 D_80210B61;
@@ -47,16 +47,16 @@ INCLUDE_ASM("asm/nonmatchings/codeseg1/code_19", func_80032FC0);
 //     D_802043B0.viewRot.vy = yaw & 0xFFF;
 //     D_802043B0.viewRot.vz = 0;
 
-//     RotMatrixYXZ(&D_802043B0.viewRot, &D_80210990);
-//     viewMatrix = &D_80210990 + 0x1;
-//     func_80031E10(&D_80210990, viewMatrix);
+//     RotMatrixYXZ(&D_802043B0.viewRot, &gModelViewMatrix);
+//     viewMatrix = &gModelViewMatrix + 0x1;
+//     func_80031E10(&gModelViewMatrix, viewMatrix);
 //     roll2 = roll << D_80210B61;
     
 //     v1.vx = (-v0->vx << D_80210B61) + FIXED(FIXED(roll2 * rsin_thunk(yaw)) * rcos_thunk(pitch));
 //     v1.vy = (-v0->vy << D_80210B61) + FIXED(roll2 * rsin_thunk(pitch));
 //     v1.vz = (-v0->vz << D_80210B61) + FIXED(FIXED(roll2 * rcos_thunk(yaw)) * rcos_thunk(pitch));
     
-//     ApplyMatrixLV(viewMatrix, &v1, (VECTOR*)&D_80210990.t[0] + 2);
+//     ApplyMatrixLV(viewMatrix, &v1, (VECTOR*)&gModelViewMatrix.t[0] + 2);
 //     memcpy(&gCameraView, viewMatrix, 0x20);
     
 //     v1.vx = FIXED(FIXED(roll * rsin_thunk(yaw)) * rcos_thunk(pitch)) - v0->vx;

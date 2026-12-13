@@ -42,6 +42,9 @@ endif
 ### Output ###
 
 BUILD_DIR 		:= build
+EXPECTED_DIR	:= $(BUILD_DIR)/expected
+ASM_DIR			:= asm
+NUASTL3_DIR		:= lib/nualstl3
 LIBNAUDIO_DIR 	:= lib/libnaudio
 LIBULTRA_DIR 	:= lib/libultra
 LIBMUS_DIR   	:= lib/libmus
@@ -89,9 +92,9 @@ ENDLINE	:= \n'
 
 ### Compiler Options ###
 
-ASFLAGS        := -G 0 -I include -I $(NUSYS_DIR)/include -mips3 -mabi=32
-CFLAGS         := -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C -D_FINALROM=0 -DNDEBUG
-CPPFLAGS       := -I include -I $(BUILD_DIR)/include -I src -I $(LIBULTRA_DIR)/include -I $(NUSYS_DIR)/include -DF3DEX_GBI_2 -D_LANGUAGE_C -D_MIPS_SZLONG=32
+ASFLAGS        := -G 0 -I include -I $(NUSYS_DIR)/include -I $(NUASTL3_DIR)/include  -mips3 -mabi=32 
+CFLAGS         := -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C -D_FINALROM=0 -DNDEBUG 
+CPPFLAGS       := -I include -I $(BUILD_DIR)/include -I src -I $(LIBULTRA_DIR)/include -I $(NUSYS_DIR)/include -I ${LIBMUS_DIR}/include -I $(NUASTL3_DIR)/include -DF3DEX_GBI_2 -D_LANGUAGE_C -D_MIPS_SZLONG=32 
 LDFLAGS        := -T undefined_syms.txt -T undefined_funcs_auto.txt -T undefined_syms_auto.txt -T $(LD_SCRIPT) -Map $(LD_MAP) --no-check-sections
 CHECK_WARNINGS := -Wall -Wextra -Wunused-but-set-variable -Wno-format-security -Wno-unused-parameter -Wno-sign-compare -Wno-unused-variable -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast -m32
 CFLAGS_CHECK   := -fcommon -fsyntax-only -fsigned-char -nostdinc -fno-builtin -D CC_CHECK -D _LANGUAGE_C -std=gnu90 $(CHECK_WARNINGS)
@@ -114,12 +117,25 @@ OBJECTS := $(shell grep -E 'build.+\.o' $(LD_SCRIPT) -o)
 OBJECTS := $(OBJECTS:build/%=$(BUILD_DIR)/%)
 DEPENDS := $(OBJECTS:=.d) 
 
+### Expected ###
+ASM_SRC := $(shell find $(ASM_DIR) -name '*.s' \
+	   -not -path '*/nonmatchings/*' \
+	   -not -path '*/matchings/*' \
+	   -not -path '*/lib/*' \
+	   2> /dev/null)
+	   
+ASM_OBJ := $(ASM_SRC:%.s=$(EXPECTED_DIR)/%.s.o)
+EXPECTED_OBJ := $(ASM_OBJ)
+
 ### Targets ###
 $(BUILD_DIR)/$(LIBULTRA_DIR)/src/%.o: OPTFLAGS := -O3 -g0
 $(BUILD_DIR)/$(LIBULTRA_DIR)/src/%.o: CPPFLAGS += -I $(LIBULTRA_DIR)/src -I $(LIBULTRA_DIR)/include/PR -I $(LIBULTRA_DIR)/include/libc
 
 $(BUILD_DIR)/$(LIBMUS_DIR)/src/%.o: OPTFLAGS := -O3 -G0
 $(BUILD_DIR)/$(LIBMUS_DIR)/src/%.o: CPPFLAGS += -I $(LIBULTRA_DIR)/include/PR -I $(LIBMUS_DIR)/include -DSUPPORT_NAUDIO
+
+$(BUILD_DIR)/$(NUASTL3_DIR)/src/%.o: OPTFLAGS := -O3 -G0
+$(BUILD_DIR)/$(NUASTL3_DIR)/src/%.o: CPPFLAGS += -I $(LIBULTRA_DIR)/include/PR -I $(LIBMUS_DIR)/include -I $(NUASTL3_DIR)/include -I $(NUSYS_DIR)/include -DSUPPORT_NAUDIO
 
 $(BUILD_DIR)/$(NUSYS_DIR)/src/%.o: OPTFLAGS := -O3 -G0
 $(BUILD_DIR)/$(NUSYS_DIR)/src/%.o: CPPFLAGS += -I $(LIBULTRA_DIR)/include/PR -I $(NUSYS_DIR)/include
@@ -132,6 +148,8 @@ all: $(ROM)
 objects: $(OBJECTS)
 
 -include $(DEPENDS)
+
+expected: $(EXPECTED_OBJ)
 
 clean:
 	$(V)rm -rf build
@@ -152,6 +170,9 @@ split:
 test: $(ROM)
 	$(V)$(EMULATOR) $<
 
+compare:
+	@$(DIFF) $(BASEROM) $(ROM) && printf "OK\n" || (echo 'The build succeeded, but did not match the base ROM. This is expected if you are making changes to the game. To skip this check, use "make COMPARE=0".' && false)
+
 init:
 	$(V)$(MAKE) clean
 	$(V)$(MAKE) distclean
@@ -168,6 +189,12 @@ $(BUILD_DIR)/%.c.o: %.c
 
 # Assemble .s files with modern gnu as
 $(BUILD_DIR)/%.s.o: %.s
+	@$(PRINT)$(GREEN)Assembling asm file: $(ENDGREEN)$(BLUE)$<$(ENDBLUE)$(ENDLINE)
+	@mkdir -p $(shell dirname $@)
+	$(V)$(AS) $(ASFLAGS) -o $@ $<
+
+# EXPECTED Assemble .s files with modern gnu as
+$(EXPECTED_DIR)/%.s.o: %.s
 	@$(PRINT)$(GREEN)Assembling asm file: $(ENDGREEN)$(BLUE)$<$(ENDBLUE)$(ENDLINE)
 	@mkdir -p $(shell dirname $@)
 	$(V)$(AS) $(ASFLAGS) -o $@ $<

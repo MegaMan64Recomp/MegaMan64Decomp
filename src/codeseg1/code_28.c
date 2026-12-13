@@ -1,5 +1,5 @@
 #include "common.h"
-#include "actor.h"
+#include "dash_actor.h"
 
 void func_8003E2F0(void*);
 void func_8003BEC0(void*);
@@ -726,8 +726,8 @@ void func_800549B4(){
     u16 perspNorm;
 
     guPerspective(&mtx, &perspNorm, 37.5f, 1.3333334f, 183.0f, 8192.0f, 1.0f);
-    func_80028600(0, &mtx, perspNorm);
-    func_80028888(0, 996, 1000, 0 , 0, 0);
+    gfx_context_set_proj_mtx(0, &mtx, perspNorm);
+    set_fog(0, 996, 1000, 0 , 0, 0);
 
 }
 

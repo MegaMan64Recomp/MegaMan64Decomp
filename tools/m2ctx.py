@@ -12,6 +12,12 @@ root_dir = os.path.abspath(os.path.join(script_dir, ".."))
 # Project-specific
 CPP_FLAGS = [
     "-Iinclude",
+    "-Ilib/libultra/include/PR",
+    "-Ilib/libultra/include",
+    "-Ilib/libnaudio/include",
+    "-Ilib/libmus/include",
+    "-Ilib/nusys/include",
+    "-Ilib/libultra/src/audio",
     "-D_LANGUAGE_C",
     "-D_FINALROM",
     "-DF3DEX_GBI_2",

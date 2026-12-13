@@ -19,8 +19,8 @@ u8 D_800A8848 = 0;
 // externs/BSS?
 extern u16 D_800A8850;
 extern s32 D_80193C30;
-extern Mtx D_801D8828;
-extern Gfx* D_801A90F0;
+extern Mtx gIdentMtx;
+extern Gfx* gDisplayListHead;
 
 extern void* gfx_task_pool_alloc(s32);
 
@@ -56,23 +56,23 @@ void func_8002ED90(UIElemQuad* quad) {
 
     if (D_80193C30 != 6) {
         D_80193C30 = 6;
-        gSPDisplayList(D_801A90F0++, D_800A8810);
-        D_801D8828.m[1][3] = 0x04000001;
-        gSPMatrix(D_801A90F0++, &D_801D8828, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        gSPDisplayList(gDisplayListHead++, D_800A8810);
+        gIdentMtx.m[1][3] = 0x04000001;
+        gSPMatrix(gDisplayListHead++, &gIdentMtx, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     } else {
-        gDPPipeSync(D_801A90F0++);
+        gDPPipeSync(gDisplayListHead++);
     }
 
-    gDPSetPrimColor(D_801A90F0++, 0, 0, 0, 0, 0, 0);
+    gDPSetPrimColor(gDisplayListHead++, 0, 0, 0, 0, 0, 0);
 
     if ((D_800A8848 == 3) && (quad->verts[0].v.x == (quad->verts[3].v.x - 0x140)) &&
         (quad->verts[0].v.y == (quad->verts[3].v.y - 0xf0))) {
-        gDPSetRenderMode(D_801A90F0++, G_RM_CLD_SURF, G_RM_CLD_SURF2);
+        gDPSetRenderMode(gDisplayListHead++, G_RM_CLD_SURF, G_RM_CLD_SURF2);
     } else {
-        gDPSetRenderMode(D_801A90F0++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
+        gDPSetRenderMode(gDisplayListHead++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
     }
 
-    gDPSetCombineLERP(D_801A90F0++, 1, 0, 0, PRIMITIVE, 1, 0, 0, PRIMITIVE, 1, 0, 0, PRIMITIVE, 1, 0, 0, PRIMITIVE);
+    gDPSetCombineLERP(gDisplayListHead++, 1, 0, 0, PRIMITIVE, 1, 0, 0, PRIMITIVE, 1, 0, 0, PRIMITIVE, 1, 0, 0, PRIMITIVE);
 
     // func_8002ED90_inline(&quad->verts[0], &quad->verts[1]);
     // func_8002ED90_inline(&quad->verts[2], &quad->verts[3]);
@@ -101,7 +101,7 @@ void func_8002ED90(UIElemQuad* quad) {
             lry = y0;
         }
 
-        gDPScisFillRectangle(D_801A90F0++, ulx - 1, uly - 1, lrx + 2, lry + 2);
+        gDPScisFillRectangle(gDisplayListHead++, ulx - 1, uly - 1, lrx + 2, lry + 2);
     }
 
     {
@@ -126,7 +126,7 @@ void func_8002ED90(UIElemQuad* quad) {
             lry = y2;
         }
 
-        gDPScisFillRectangle(D_801A90F0++, ulx - 1, uly - 1, lrx + 2, lry + 2);
+        gDPScisFillRectangle(gDisplayListHead++, ulx - 1, uly - 1, lrx + 2, lry + 2);
     }
 
     {
@@ -151,7 +151,7 @@ void func_8002ED90(UIElemQuad* quad) {
             lry = y0;
         }
 
-        gDPScisFillRectangle(D_801A90F0++, ulx - 1, uly - 1, lrx + 2, lry + 2);
+        gDPScisFillRectangle(gDisplayListHead++, ulx - 1, uly - 1, lrx + 2, lry + 2);
     }
 
     {
@@ -176,7 +176,7 @@ void func_8002ED90(UIElemQuad* quad) {
             lry = y1;
         }
 
-        gDPScisFillRectangle(D_801A90F0++, ulx - 1, uly - 1, lrx + 2, lry + 2);
+        gDPScisFillRectangle(gDisplayListHead++, ulx - 1, uly - 1, lrx + 2, lry + 2);
     }
 
     // x0 = quad->verts[0].v.x;
@@ -200,7 +200,7 @@ void func_8002ED90(UIElemQuad* quad) {
     //     lry = y0;
     // }
 
-    // gDPScisFillRectangle(D_801A90F0++, ulx - 1, uly - 1, lrx + 2, lry + 2);
+    // gDPScisFillRectangle(gDisplayListHead++, ulx - 1, uly - 1, lrx + 2, lry + 2);
 
     // x0 = quad->verts[2].v.x;
     // y0 = quad->verts[2].v.y;
@@ -223,7 +223,7 @@ void func_8002ED90(UIElemQuad* quad) {
     //     lry = y0;
     // }
 
-    // gDPScisFillRectangle(D_801A90F0++, ulx - 1, uly - 1, lrx + 2, lry + 2);
+    // gDPScisFillRectangle(gDisplayListHead++, ulx - 1, uly - 1, lrx + 2, lry + 2);
 
     // x0 = quad->verts[0].v.x;
     // y0 = quad->verts[0].v.y;
@@ -246,7 +246,7 @@ void func_8002ED90(UIElemQuad* quad) {
     //     lry = y0;
     // }
 
-    // gDPScisFillRectangle(D_801A90F0++, ulx - 1, uly - 1, lrx + 2, lry + 2);
+    // gDPScisFillRectangle(gDisplayListHead++, ulx - 1, uly - 1, lrx + 2, lry + 2);
 
     //  x0 = quad->verts[1].v.x;
     //  y0 = quad->verts[1].v.y;
@@ -269,9 +269,9 @@ void func_8002ED90(UIElemQuad* quad) {
     //     lry = y0;
     // }
 
-    // gDPScisFillRectangle(D_801A90F0++, ulx - 1, uly - 1, lrx + 2, lry + 2);
+    // gDPScisFillRectangle(gDisplayListHead++, ulx - 1, uly - 1, lrx + 2, lry + 2);
 
-    gDPPipeSync(D_801A90F0++);
+    gDPPipeSync(gDisplayListHead++);
 
     if (quad->verts[0].rgba.c.a & 2) {
         r = quad->verts[0].rgba.c.r;
@@ -327,11 +327,11 @@ void func_8002ED90(UIElemQuad* quad) {
             r = 0xff;
         }
 
-        gDPSetPrimColor(D_801A90F0++, 0, 0, r, g, b, a);
+        gDPSetPrimColor(gDisplayListHead++, 0, 0, r, g, b, a);
     } else {
-        gDPSetPrimColor(D_801A90F0++, 0, 0, quad->verts[0].rgba.c.r, quad->verts[0].rgba.c.g, quad->verts[0].rgba.c.b,
+        gDPSetPrimColor(gDisplayListHead++, 0, 0, quad->verts[0].rgba.c.r, quad->verts[0].rgba.c.g, quad->verts[0].rgba.c.b,
                         0xFF);
-        gDPSetRenderMode(D_801A90F0++, G_RM_OPA_SURF, G_RM_OPA_SURF2);
+        gDPSetRenderMode(gDisplayListHead++, G_RM_OPA_SURF, G_RM_OPA_SURF2);
     }
 
     switch ((u8)type) {
@@ -339,42 +339,42 @@ void func_8002ED90(UIElemQuad* quad) {
         case 2:
             mtx = (Mtx*)gfx_task_pool_alloc(sizeof(Mtx));
             if (mtx != NULL) {
-                gDPSetCombineLERP(D_801A90F0++, 1, 0, 0, SHADE, 1, 0, 0, PRIMITIVE, 1, 0, 0, SHADE, 1, 0, 0, PRIMITIVE);
+                gDPSetCombineLERP(gDisplayListHead++, 1, 0, 0, SHADE, 1, 0, 0, PRIMITIVE, 1, 0, 0, SHADE, 1, 0, 0, PRIMITIVE);
                 bzero(mtx, sizeof(Mtx));
 
-                gSPVertex(D_801A90F0++, mtx, 4, 0);
+                gSPVertex(gDisplayListHead++, mtx, 4, 0);
 
-                gSPModifyVertex(D_801A90F0++, 0, G_MWO_POINT_XYSCREEN,
+                gSPModifyVertex(gDisplayListHead++, 0, G_MWO_POINT_XYSCREEN,
                                 (quad->verts[0].v.x << 18) | ((quad->verts[0].v.y << 2) & 0xFFFF));
-                gSPModifyVertex(D_801A90F0++, 1, G_MWO_POINT_XYSCREEN,
+                gSPModifyVertex(gDisplayListHead++, 1, G_MWO_POINT_XYSCREEN,
                                 (quad->verts[1].v.x << 18) | ((quad->verts[1].v.y << 2) & 0xFFFF));
-                gSPModifyVertex(D_801A90F0++, 2, G_MWO_POINT_XYSCREEN,
+                gSPModifyVertex(gDisplayListHead++, 2, G_MWO_POINT_XYSCREEN,
                                 (quad->verts[2].v.x << 18) | ((quad->verts[2].v.y << 2) & 0xFFFF));
-                gSPModifyVertex(D_801A90F0++, 3, G_MWO_POINT_XYSCREEN,
+                gSPModifyVertex(gDisplayListHead++, 3, G_MWO_POINT_XYSCREEN,
                                 (quad->verts[3].v.x << 18) | ((quad->verts[3].v.y << 2) & 0xFFFF));
 
-                gSPModifyVertex(D_801A90F0++, 0, G_MWO_POINT_RGBA,
+                gSPModifyVertex(gDisplayListHead++, 0, G_MWO_POINT_RGBA,
                                 (quad->verts[0].rgba.c.r << 24) | (quad->verts[0].rgba.c.g << 16) |
                                     (quad->verts[0].rgba.c.b << 8) | 0xFF);
-                gSPModifyVertex(D_801A90F0++, 1, G_MWO_POINT_RGBA,
+                gSPModifyVertex(gDisplayListHead++, 1, G_MWO_POINT_RGBA,
                                 (quad->verts[1].rgba.c.r << 24) | (quad->verts[1].rgba.c.g << 16) |
                                     (quad->verts[1].rgba.c.b << 8) | 0xFF);
-                gSPModifyVertex(D_801A90F0++, 2, G_MWO_POINT_RGBA,
+                gSPModifyVertex(gDisplayListHead++, 2, G_MWO_POINT_RGBA,
                                 (quad->verts[2].rgba.c.r << 24) | (quad->verts[2].rgba.c.g << 16) |
                                     (quad->verts[2].rgba.c.b << 8) | 0xFF);
-                gSPModifyVertex(D_801A90F0++, 3, G_MWO_POINT_RGBA,
+                gSPModifyVertex(gDisplayListHead++, 3, G_MWO_POINT_RGBA,
                                 (quad->verts[3].rgba.c.r << 24) | (quad->verts[3].rgba.c.g << 16) |
                                     (quad->verts[3].rgba.c.b << 8) | 0xFF);
 
                 if (D_800A8848 == 2) {
-                    gSP1Triangle(D_801A90F0++, 0, 2, 1, 0);
+                    gSP1Triangle(gDisplayListHead++, 0, 2, 1, 0);
                 } else {
-                    gSP2Triangles(D_801A90F0++, 0, 2, 1, 0, 2, 3, 1, 0);
+                    gSP2Triangles(gDisplayListHead++, 0, 2, 1, 0, 2, 3, 1, 0);
                 }
             }
             break;
         case 1:
-            gDPScisFillRectangle(D_801A90F0++, quad->verts[0].v.x, quad->verts[0].v.y, quad->verts[3].v.x + 1,
+            gDPScisFillRectangle(gDisplayListHead++, quad->verts[0].v.x, quad->verts[0].v.y, quad->verts[3].v.x + 1,
                                  quad->verts[3].v.y + 1);
             break;
     }

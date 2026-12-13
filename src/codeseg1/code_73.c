@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dash_libgte.h"
 
 typedef struct {
     s16 unk0;
@@ -25,13 +26,13 @@ typedef struct {
     s32 unk4;
 } UnkStruct;
 
-INCLUDE_ASM("asm/nonmatchings/codeseg1/code_73", func_800892B0);
+
 
 extern s32 D_801A9064;
 extern ShadowUnkStruct shadowArray[64];
 extern VECTOR D_801BC0A8;
 extern s32 D_801BC0B0;
-extern MATRIX D_801D4760;
+extern MATRIX gViewMatrix;
 extern u16 D_801D87F0;
 extern s32 D_801D886C;
 extern s32 D_801DEB14;
@@ -41,19 +42,18 @@ extern u8 D_80210B61;
 extern s32 D_8021D95C;
 extern void func_800896D8;
 void* gfx_task_pool_alloc(s32);                 // alloc_arena
-void func_800283A8(s8, s8, void*, void*); // push_arena_gfx
-void func_8002C5A4(MATRIX*, void*);
-void SetRotMatrix(MATRIX*);
-void func_80032068(void*, void*, void*);
+void gfx_pool_enqueue_callback(s8, s8, void*, void*); // push_arena_gfx
+void convert_matrix(MATRIX*, void*);
+
+INCLUDE_ASM("asm/nonmatchings/codeseg1/code_73", func_800892B0);
 
 // INCLUDE_ASM("asm/nonmatchings/codeseg1/code_73", func_800893E4);
-
 // Inlined func for func_800893E4
 static inline void func_800893E4_inlined(ShadowBuffer* shadowBuff, s32 i) {
     memcpy(&shadowBuff->vec, &shadowArray[i].unk0, sizeof(SVECTOR));
     shadowBuff->size = shadowArray[i].unk8;
     shadowBuff->opacity = shadowArray[i].unkA;
-    SetRotMatrix(&D_801D4760);
+    SetRotMatrix(&gViewMatrix);
     memcpy(&gTransMatrix, &D_80206B58, sizeof(VECTOR));
     memcpy(&D_8021D95C, &shadowBuff->vec, sizeof(SVECTOR));
     func_80032068(&D_8021D95C, &D_801BC0A8, &D_801D886C);
@@ -76,7 +76,7 @@ void func_800893E4(void) {
         shadowBuff = gfx_task_pool_alloc(sizeof(ShadowBuffer));
         mtxPtr = &mtx;
         if (shadowBuff != NULL) {
-            cameraView = &D_801D4760;
+            cameraView = &gViewMatrix;
             bzero(shadowBuff, sizeof(ShadowBuffer));
             memcpy(&mtx, cameraView, sizeof(MATRIX));
             func_800893E4_inlined(shadowBuff, i);
@@ -106,8 +106,8 @@ void func_800893E4(void) {
 
                 shadowBuff->index = i;
 
-                func_8002C5A4(mtxPtr, shadowBuff);
-                func_800283A8(0, 6, &func_800896D8, shadowBuff);
+                convert_matrix(mtxPtr, shadowBuff);
+                gfx_pool_enqueue_callback(0, 6, &func_800896D8, shadowBuff);
             }
         }
     }

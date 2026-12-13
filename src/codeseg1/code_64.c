@@ -3,7 +3,7 @@
 extern s32 func_80087248(s32, u32);
 extern u16 D_8017BB1A;
 extern u8 D_8017BB20;
-extern Gfx* D_801A90F0;
+extern Gfx* gDisplayListHead;
 
 INCLUDE_ASM("asm/nonmatchings/codeseg1/code_64", func_8007BEA0);
 
@@ -28,9 +28,9 @@ s32 func_8007BFC8(u16* arg0) {
         if (textureTlut != NULL) {
             if (D_8017BB20 == 0) {
                 D_8017BB20 = 1;
-                gDPPipeSync(D_801A90F0++);
+                gDPPipeSync(gDisplayListHead++);
             }
-            gDPLoadTLUT_pal16(D_801A90F0++, 0, textureTlut);
+            gDPLoadTLUT_pal16(gDisplayListHead++, 0, textureTlut);
             
             return 1;
         } else {
@@ -93,15 +93,15 @@ extern u8 D_8017C283;
 extern s32 D_80210208;
 void func_8008128C(){
     D_80193C30 = 10;
-    D_8017C281 = 0xff;
-    D_8017C282 = 0xff;
-    D_8017C283 = 0xff;
+    D_8017C281 = -1;
+    D_8017C282 = -1;
+    D_8017C283 = -1;
     D_80210208 = 0;
 
-    gSPClearGeometryMode(D_801A90F0++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_SHADING_SMOOTH);
-    gDPPipeSync(D_801A90F0++);
-    gDPSetCycleType(D_801A90F0++, G_CYC_2CYCLE);
-    gDPSetTextureLUT(D_801A90F0++, G_TT_RGBA16);
-    gDPSetTexturePersp(D_801A90F0++, G_TP_PERSP);
-    gDPSetTextureFilter(D_801A90F0++, G_TF_BILERP);
+    gSPClearGeometryMode(gDisplayListHead++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_SHADING_SMOOTH);
+    gDPPipeSync(gDisplayListHead++);
+    gDPSetCycleType(gDisplayListHead++, G_CYC_2CYCLE);
+    gDPSetTextureLUT(gDisplayListHead++, G_TT_RGBA16);
+    gDPSetTexturePersp(gDisplayListHead++, G_TP_PERSP);
+    gDPSetTextureFilter(gDisplayListHead++, G_TF_BILERP);
 }

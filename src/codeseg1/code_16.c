@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dash_libgte.h"
 #include <nusys.h>
 
 // Data
@@ -46,10 +47,10 @@ INCLUDE_ASM("asm/nonmatchings/codeseg1/code_16", func_8002FDC0);
 INCLUDE_ASM("asm/nonmatchings/codeseg1/code_16", func_8002FDF4);
 
 void func_80028470(s32);                                 /* extern */
-void func_80028600(s32, Mtx*, u16);                      /* extern */
-void func_800288D8(s32, Mtx*);                           /* extern */
+void gfx_context_set_proj_mtx(s32, Mtx*, u16);                      /* extern */
+void set_indent_mtx(s32, Mtx*);                           /* extern */
 void func_8002891C(s32);                                 /* extern */
-void func_80028978(s32);                                 /* extern */
+void set_hires_enabled(s32);                                 /* extern */
 void func_80028A00(s8, s32, s32);                        /* extern */
 void guPerspective(Mtx*, u16*, f32, f32, f32, f32, f32); /* extern */
 // INCLUDE_ASM("asm/nonmatchings/codeseg1/code_16", func_80030150);
@@ -61,12 +62,12 @@ s32 func_80030150(s32 arg0) {
     if (arg0 != 1) {
         func_80028470(0);
         func_8002891C(0);
-        func_80028978(0);
+        set_hires_enabled(0);
         func_80028A00(0, 9, 1);
         guPerspective(&projectionMtx, &perspNorm, 37.5f, 1.3333334f, 192.0f, 7168.0f, 1.0f);
-        func_80028600(0, &projectionMtx, perspNorm);
+        gfx_context_set_proj_mtx(0, &projectionMtx, perspNorm);
         guMtxIdent(&identMtx);
-        func_800288D8(0, &identMtx);
+        set_indent_mtx(0, &identMtx);
     }
     return 0;
 }
@@ -138,34 +139,34 @@ void func_80030354(UiElementGeneric* elem, s8 pool, s8 gfxContextIndex) {
         flag = gfxData->rgba.c.a & 0xFC;
         switch (flag) {
             case 0xE0:
-                func_800283A8(pool, gfxContextIndex, &func_800306B0, gfxData);
+                gfx_pool_enqueue_callback(pool, gfxContextIndex, &func_800306B0, gfxData);
                 break;
             case 0xD0:
-                func_800283A8(pool, gfxContextIndex, &func_8002E8FC, gfxData);
+                gfx_pool_enqueue_callback(pool, gfxContextIndex, &func_8002E8FC, gfxData);
                 break;
             case 0xC0:
-                func_800283A8(pool, gfxContextIndex, &fadeout_gfx, gfxData);
+                gfx_pool_enqueue_callback(pool, gfxContextIndex, &fadeout_gfx, gfxData);
                 break;
             case 0x28:
-                func_800283A8(pool, gfxContextIndex, &func_8002FA3C, gfxData);
+                gfx_pool_enqueue_callback(pool, gfxContextIndex, &func_8002FA3C, gfxData);
                 break;
             case 0x2C:
-                func_800283A8(pool, gfxContextIndex, &func_8002E16C, gfxData);
+                gfx_pool_enqueue_callback(pool, gfxContextIndex, &func_8002E16C, gfxData);
                 break;
             case 0x30:
-                func_800283A8(pool, gfxContextIndex, &func_8002FB2C, gfxData);
+                gfx_pool_enqueue_callback(pool, gfxContextIndex, &func_8002FB2C, gfxData);
                 break;
             case 0x38:
-                func_800283A8(pool, gfxContextIndex, &func_8002ED90, gfxData);
+                gfx_pool_enqueue_callback(pool, gfxContextIndex, &func_8002ED90, gfxData);
                 break;
             case 0x60:
-                func_800283A8(pool, gfxContextIndex, &func_8002FC1C, gfxData);
+                gfx_pool_enqueue_callback(pool, gfxContextIndex, &func_8002FC1C, gfxData);
                 break;
             case 0x64:
-                func_800283A8(pool, gfxContextIndex, &func_8002CB20, gfxData);
+                gfx_pool_enqueue_callback(pool, gfxContextIndex, &func_8002CB20, gfxData);
                 break;
             case 0x74:
-                func_800283A8(pool, gfxContextIndex, &func_8002CC58, gfxData);
+                gfx_pool_enqueue_callback(pool, gfxContextIndex, &func_8002CC58, gfxData);
                 break;
         }
         nextHeader = gfxData->header.header;
