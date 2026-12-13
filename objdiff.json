@@ -1,0 +1,164 @@
+{
+  "build_base": true,
+  "build_target": true,
+  "watch_patterns": [
+    "*.c",
+    "*.h",
+    "*.s",
+    "*.S",
+    "*.asm",
+    "*.inc"
+  ],
+  "units": [
+    {
+      "name": "codeseg1/code_1",
+      "target_path": "build/expected/asm/codeseg1/code_1.s.o",
+      "base_path": "build/src/codeseg1/code_1.c.o"
+    },
+    {
+      "name": "codeseg1/code_3",
+      "target_path": "build/expected/asm/codeseg1/code_3.s.o",
+      "base_path": "build/src/codeseg1/code_3.c.o"
+    },
+    {
+      "name": "codeseg1/code_4",
+      "target_path": "build/expected/asm/codeseg1/code_4.s.o",
+      "base_path": "build/src/codeseg1/code_4.c.o"
+    },
+    {
+      "name": "codeseg1/code_5",
+      "target_path": "build/expected/asm/codeseg1/code_5.s.o",
+      "base_path": "build/src/codeseg1/code_5.c.o"
+    },
+    {
+      "name": "codeseg1/code_8",
+      "target_path": "build/expected/asm/codeseg1/code_8.s.o",
+      "base_path": "build/src/codeseg1/code_8.c.o"
+    },
+    {
+      "name": "codeseg1/code_9",
+      "target_path": "build/expected/asm/codeseg1/code_9.s.o",
+      "base_path": "build/src/codeseg1/code_9.c.o"
+    },
+    {
+      "name": "codeseg1/audio",
+      "target_path": "build/expected/asm/codeseg1/audio.s.o",
+      "base_path": "build/src/codeseg1/audio.c.o"
+    },
+    {
+      "name": "codeseg1/dma",
+      "target_path": "build/expected/asm/codeseg1/dma.s.o",
+      "base_path": "build/src/codeseg1/dma.c.o"
+    },
+    {
+      "name": "codeseg1/perspective",
+      "target_path": "build/expected/asm/codeseg1/perspective.s.o",
+      "base_path": "build/src/codeseg1/perspective.c.o"
+    },
+    {
+      "name": "codeseg1/code_12",
+      "target_path": "build/expected/asm/codeseg1/code_12.s.o",
+      "base_path": "build/src/codeseg1/code_12.c.o"
+    },
+    {
+      "name": "codeseg1/code_15",
+      "target_path": "build/expected/asm/codeseg1/code_15.s.o",
+      "base_path": "build/src/codeseg1/code_15.c.o"
+    },
+    {
+      "name": "codeseg1/code_16",
+      "target_path": "build/expected/asm/codeseg1/code_16.s.o",
+      "base_path": "build/src/codeseg1/code_16.c.o"
+    },
+    {
+      "name": "codeseg1/code_17",
+      "target_path": "build/expected/asm/codeseg1/code_17.s.o",
+      "base_path": "build/src/codeseg1/code_17.c.o"
+    },
+    {
+      "name": "codeseg1/code_18",
+      "target_path": "build/expected/asm/codeseg1/code_18.s.o",
+      "base_path": "build/src/codeseg1/code_18.c.o"
+    },
+    {
+      "name": "codeseg1/libgte",
+      "target_path": "build/expected/asm/codeseg1/libgte.s.o",
+      "base_path": "build/src/codeseg1/libgte.c.o"
+    },
+    {
+      "name": "codeseg1/code_23",
+      "target_path": "build/expected/asm/codeseg1/code_23.s.o",
+      "base_path": "build/src/codeseg1/code_23.c.o"
+    },
+    {
+      "name": "codeseg1/code_26",
+      "target_path": "build/expected/asm/codeseg1/code_26.s.o",
+      "base_path": "build/src/codeseg1/code_26.c.o"
+    },
+    {
+      "name": "codeseg1/code_27",
+      "target_path": "build/expected/asm/codeseg1/code_27.s.o",
+      "base_path": "build/src/codeseg1/code_27.c.o"
+    },
+    {
+      "name": "codeseg1/code_28",
+      "target_path": "build/expected/asm/codeseg1/code_28.s.o",
+      "base_path": "build/src/codeseg1/code_28.c.o"
+    },
+    {
+      "name": "codeseg1/code_64",
+      "target_path": "build/expected/asm/codeseg1/code_64.s.o",
+      "base_path": "build/src/codeseg1/code_64.c.o"
+    },
+    {
+      "name": "codeseg1/code_65",
+      "target_path": "build/expected/asm/codeseg1/code_65.s.o",
+      "base_path": "build/src/codeseg1/code_65.c.o"
+    },
+    {
+      "name": "codeseg1/code_67",
+      "target_path": "build/expected/asm/codeseg1/code_67.s.o",
+      "base_path": "build/src/codeseg1/code_67.c.o"
+    },
+    {
+      "name": "codeseg1/fadeout_gfx",
+      "target_path": "build/expected/asm/codeseg1/fadeout_gfx.s.o",
+      "base_path": "build/src/codeseg1/fadeout_gfx.c.o"
+    },
+    {
+      "name": "codeseg1/code_73",
+      "target_path": "build/expected/asm/codeseg1/code_73.s.o",
+      "base_path": "build/src/codeseg1/code_73.c.o"
+    },
+    {
+      "name": "codeseg1/rumble",
+      "target_path": "build/expected/asm/codeseg1/rumble.s.o",
+      "base_path": "build/src/codeseg1/rumble.c.o"
+    },
+    {
+      "name": "codeseg1/bootproc",
+      "target_path": "build/expected/asm/codeseg1/bootproc.s.o",
+      "base_path": "build/src/codeseg1/bootproc.c.o"
+    },
+    {
+      "name": "codeseg1/code_76",
+      "target_path": "build/expected/asm/codeseg1/code_76.s.o",
+      "base_path": "build/src/codeseg1/code_76.c.o"
+    },
+    {
+      "name": "nualstl3/nuaustlmgr",
+      "target_path": "build/expected/asm/lib/nualstl3/src/nuaustlmgr.s.o",
+      "base_path": "lib/nualstl3/src/nuaustlmgr.c.o"
+    },
+    {
+      "name": "codeseg1/code_77",
+      "target_path": "build/expected/asm/codeseg1/code_77.s.o",
+      "base_path": "build/src/codeseg1/code_77.c.o"
+    },
+    {
+      "name": "overlays/ovl25/code_35",
+      "target_path": "build/expected/asm/overlays/ovl25/code_35.s.o",
+      "base_path": "build/src/overlays/ovl25/code_35.c.o"
+    }
+  ]
+}
